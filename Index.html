@@ -1,0 +1,2046 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="40m Hypertrophy" />
+  <title>40-Min Hypertrophy Tracker</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            gymBg: '#0B0F17',
+            gymCard: '#141B26',
+            gymCardHover: '#1B2433',
+            gymBorder: '#232E40',
+            gymEmerald: '#10B981',
+            gymBlue: '#3B82F6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base dark mode & touch polish */
+    html, body {
+      background-color: #0B0F17;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Hide number input spinners for cleaner mobile entry */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232E40;
+      border-radius: 9999px;
+    }
+
+    /* Hide scrollbar for horizontal day tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Biomechanical SVG Animations */
+    @keyframes moveUpDown {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-14px); }
+    }
+    @keyframes moveDownUp {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(14px); }
+    }
+    @keyframes moveLeftRight {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-12px); }
+    }
+    @keyframes swingArc {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-42deg); }
+    }
+    @keyframes swingArcUp {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-65deg); }
+    }
+    @keyframes swingLeg {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-55deg); }
+    }
+    @keyframes curlLeg {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(65deg); }
+    }
+    @keyframes hingeHip {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(45deg); }
+    }
+    @keyframes musclePulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    .anim-up-down { animation: moveUpDown 2.2s ease-in-out infinite; }
+    .anim-down-up { animation: moveDownUp 2.2s ease-in-out infinite; }
+    .anim-left-right { animation: moveLeftRight 2.2s ease-in-out infinite; }
+    .anim-swing-arc { animation: swingArc 2.2s ease-in-out infinite; }
+    .anim-swing-up { animation: swingArcUp 2.2s ease-in-out infinite; }
+    .anim-swing-leg { animation: swingLeg 2.2s ease-in-out infinite; }
+    .anim-curl-leg { animation: curlLeg 2.2s ease-in-out infinite; }
+    .anim-hinge { animation: hingeHip 2.4s ease-in-out infinite; }
+    .anim-muscle { animation: musclePulse 2.2s ease-in-out infinite; }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-gymBg text-slate-100 min-h-screen pb-36 selection:bg-gymBlue/30">
+
+  <!-- ==================== STICKY TOP HEADER & LIVE SESSION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-gymBg/95 backdrop-blur-md border-b border-gymBorder">
+    <div class="max-w-2xl mx-auto px-3 sm:px-4 pt-3 pb-2.5">
+      <!-- Top Row: Title + Navigation Tabs -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-gymBlue to-gymEmerald flex items-center justify-center shrink-0 shadow-lg shadow-gymBlue/20">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">40-Min Hypertrophy</h1>
+            <p class="text-[11px] text-slate-400 leading-none mt-0.5">5-Day Mass &amp; Strength Tracker</p>
+          </div>
+        </div>
+
+        <!-- Nav Pills -->
+        <nav class="flex items-center bg-gymCard border border-gymBorder rounded-xl p-1 shrink-0" aria-label="Main Navigation">
+          <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gymBlue text-white">Workout</button>
+          <button onclick="switchTab('history')" id="nav-history" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">History</button>
+          <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">Backup</button>
+        </nav>
+      </div>
+
+      <!-- Live Session Bar (Stopwatch + Volume + Progress) -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-2.5 sm:p-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <!-- 40-Min Stopwatch -->
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span id="session-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="session-clock" class="font-mono text-base sm:text-lg font-bold tracking-tight text-white">00:00</span>
+              <span class="text-[10px] font-medium text-slate-400 uppercase">/ 40m</span>
+            </div>
+            <div class="flex items-center gap-1 ml-1">
+              <button onclick="toggleSessionTimer()" id="session-toggle-btn" class="px-2.5 py-1 rounded-lg bg-gymBlue/20 hover:bg-gymBlue/30 text-gymBlue text-xs font-semibold transition active:scale-95">Start</button>
+              <button onclick="resetSessionTimer()" title="Reset Session Timer" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Volume & Sets Summary -->
+          <div class="flex items-center gap-3 text-right">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Volume</div>
+              <div id="total-volume" class="text-xs sm:text-sm font-bold text-gymEmerald">0 lbs</div>
+            </div>
+            <div class="h-6 w-px bg-gymBorder"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sets</div>
+              <div id="sets-counter" class="text-xs sm:text-sm font-bold text-white">0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-2.5 w-full bg-slate-800/90 h-2 rounded-full overflow-hidden">
+          <div id="session-progress-bar" class="h-full bg-gradient-to-r from-gymBlue to-gymEmerald rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-3">
+
+    <!-- ==================== TAB 1: WORKOUT VIEW ==================== -->
+    <section id="view-workout" class="space-y-3.5">
+      <!-- 5-Day Split Selector -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="day-selector">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Current Day Header Banner -->
+      <div class="flex items-center justify-between bg-gymCard/60 border border-gymBorder rounded-2xl px-3.5 py-2.5">
+        <div>
+          <h2 id="current-day-title" class="text-sm sm:text-base font-bold text-white">Day 1: Push</h2>
+          <p id="current-day-subtitle" class="text-xs text-slate-400">Chest, Shoulders &amp; Triceps • Target ~40 min</p>
+        </div>
+        <button onclick="openFinishModal()" class="px-3.5 py-2 rounded-xl bg-gymEmerald hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-gymEmerald/20 transition active:scale-95 shrink-0">
+          Finish &amp; Save
+        </button>
+      </div>
+
+      <!-- Exercise Cards Container -->
+      <div id="exercise-list" class="space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Bottom Finish Button for convenience after scrolling -->
+      <div class="pt-2 pb-4">
+        <button onclick="openFinishModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gymEmerald to-emerald-400 hover:opacity-95 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-gymEmerald/20 transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Finish &amp; Save Workout Session
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HISTORY VIEW ==================== -->
+    <section id="view-history" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">Workout History</h2>
+          <p class="text-xs text-slate-400">Saved sessions automatically update your "Previous" targets.</p>
+        </div>
+        <span id="history-count-badge" class="px-2.5 py-1 rounded-lg bg-gymCard border border-gymBorder text-xs font-semibold text-slate-300">0 Sessions</span>
+      </div>
+      <div id="history-list" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SETTINGS & BACKUP VIEW ==================== -->
+    <section id="view-settings" class="hidden space-y-4">
+      <!-- Preferences Card -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-4">
+        <h2 class="text-base font-bold text-white">Timer &amp; Audio Preferences</h2>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-white">Auto-Start Rest Timer</div>
+            <div class="text-xs text-slate-400">Automatically start countdown when checking off a set</div>
+          </div>
+          <button id="pref-autostart" onclick="togglePreference('autoStartRest')" class="w-12 h-7 rounded-full transition-colors relative bg-gymEmerald">
+            <span class="block w-5 h-5 bg-white rounded-full shadow transform transition-transform translate-x-6"></span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-gymBorder">
+          <div>
+            <div class="text-sm font-semibold text-white">Rest Timer Sound Alert</div>
+            <div class="text-xs text-slate-400">Play a clean double-beep when rest hits 0:00</div>
+          </div>
+          <button id="pref-sound" onclick="togglePreference('soundEnabled')" class="w-12 h-7 rounded-full transition-colors relative bg-gymEmerald">
+            <span class="block w-5 h-5 bg-white rounded-full shadow transform transition-transform translate-x-6"></span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-gymBorder">
+          <div>
+            <div class="text-sm font-semibold text-white">Default Rest Duration</div>
+            <div class="text-xs text-slate-400">Used when auto-starting after a completed set</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="setDefaultRest(60)" id="def-rest-60" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-gymBorder bg-slate-800 text-slate-300">60s</button>
+            <button onclick="setDefaultRest(90)" id="def-rest-90" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-gymBlue bg-gymBlue/20 text-gymBlue">90s</button>
+            <button onclick="setDefaultRest(120)" id="def-rest-120" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-gymBorder bg-slate-800 text-slate-300">120s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Restore Card -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3.5">
+        <div>
+          <h2 class="text-base font-bold text-white">Backup &amp; Restore Data</h2>
+          <p class="text-xs text-slate-400 mt-0.5">All weights, history, swaps, and custom videos are saved locally in your browser.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="exportDataFile()" class="py-2.5 px-3.5 rounded-xl bg-gymBlue hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download JSON Backup
+          </button>
+          <button onclick="copyDataToClipboard()" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-gymBorder text-slate-200 font-semibold text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            Copy Backup JSON
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-gymBorder space-y-2">
+          <label for="import-json-input" class="block text-xs font-semibold text-slate-300">Restore from JSON (paste backup below or choose file)</label>
+          <textarea id="import-json-input" rows="3" placeholder='Paste exported JSON backup here...' class="w-full rounded-xl bg-gymBg border border-gymBorder p-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-gymBlue"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="importDataFromText()" class="px-3.5 py-2 rounded-xl bg-gymEmerald/20 hover:bg-gymEmerald/30 text-gymEmerald font-semibold text-xs transition">Restore Pasted JSON</button>
+            <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs cursor-pointer transition">
+              Upload .json File
+              <input type="file" accept=".json,application/json" onchange="importDataFromFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="bg-gymCard border border-red-900/40 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-red-400">Reset App to Defaults</h3>
+          <p class="text-xs text-slate-400">Clears all saved weights, history, and custom videos.</p>
+        </div>
+        <button onclick="openResetModal()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-semibold text-xs transition shrink-0">
+          Reset All
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING REST TIMER DOCK (STICKY BOTTOM BAR) ==================== -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-gymCard/95 backdrop-blur-lg border-t border-gymBorder shadow-2xl">
+    <div class="max-w-2xl mx-auto px-3 sm:px-4 py-2.5">
+      <!-- Rest Timer Progress Strip -->
+      <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mb-2">
+        <div id="rest-progress-bar" class="h-full bg-gymBlue transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <!-- Countdown Display & Sound Toggle -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="togglePreference('soundEnabled')" id="dock-sound-btn" title="Toggle Rest Beep" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-gymEmerald transition active:scale-95">
+            <!-- Icon updated by JS -->
+          </button>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Rest Timer</div>
+            <div id="rest-display" class="font-mono text-xl sm:text-2xl font-extrabold text-white leading-tight">01:30</div>
+          </div>
+        </div>
+
+        <!-- Preset & Control Buttons -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95">60s</button>
+          <button onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95">90s</button>
+          <button onclick="startRestTimer(120)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95">120s</button>
+          <button onclick="adjustRestTimer(-15)" class="px-2 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition active:scale-95">-15</button>
+          <button onclick="adjustRestTimer(15)" class="px-2 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition active:scale-95">+15</button>
+          <button onclick="toggleRestTimer()" id="rest-toggle-btn" class="px-3 py-1.5 rounded-xl bg-gymBlue hover:bg-blue-500 text-white text-xs font-bold transition active:scale-95">Start</button>
+          <button onclick="skipRestTimer()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-semibold transition active:scale-95">Skip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FORM & VIDEO MODAL ==================== -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-gymCard border border-gymBorder rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- Modal Header -->
+      <div class="sticky top-0 z-10 bg-gymCard/95 backdrop-blur-md px-5 py-4 border-b border-gymBorder flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="modal-muscle-badge" class="inline-block px-2 py-0.5 rounded-md bg-gymBlue/15 text-gymBlue text-[10px] font-bold uppercase tracking-wider mb-1">Target Muscle</span>
+          <h3 id="modal-exercise-title" class="text-base sm:text-lg font-extrabold text-white truncate">Exercise Name</h3>
+        </div>
+        <button onclick="closeVideoModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Animated Biomechanical SVG Diagram -->
+        <div class="bg-gymBg border border-gymBorder rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden">
+          <div class="absolute top-2.5 left-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Range of Motion Guide</div>
+          <div id="modal-svg-container" class="w-44 h-36 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Embedded YouTube Player (shown if videoId or custom URL exists) -->
+        <div id="modal-video-wrapper" class="hidden rounded-2xl overflow-hidden border border-gymBorder bg-black aspect-video">
+          <iframe id="modal-youtube-iframe" class="w-full h-full" src="" title="Exercise Form Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <!-- Prominent YouTube Search Button (Always Available) -->
+        <a id="modal-youtube-search-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-red-600/20">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+          Watch Form Video on YouTube
+        </a>
+
+        <!-- Form Cues -->
+        <div class="bg-gymBg/80 border border-gymBorder rounded-2xl p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gymEmerald mb-2.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Key Form Cues
+          </h4>
+          <ul id="modal-cues-list" class="space-y-2 text-sm text-slate-200"></ul>
+        </div>
+
+        <!-- Collapsible Custom Video Link -->
+        <div class="border border-gymBorder rounded-2xl overflow-hidden">
+          <button onclick="toggleCustomVideoSection()" class="w-full px-4 py-3 bg-slate-800/50 hover:bg-slate-800 text-left text-xs font-semibold text-slate-300 flex items-center justify-between transition">
+            <span>Custom YouTube Video Link (Optional)</span>
+            <svg id="custom-video-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="custom-video-panel" class="hidden p-3.5 bg-gymBg space-y-2.5 border-t border-gymBorder">
+            <p class="text-[11px] text-slate-400">Paste any YouTube URL or 11-character video ID to save your own preferred tutorial for this exercise.</p>
+            <div class="flex gap-2">
+              <input id="custom-video-input" type="text" placeholder="https://youtu.be/... or video ID" class="flex-1 rounded-xl bg-gymCard border border-gymBorder px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gymBlue" />
+              <button onclick="saveCustomVideo()" class="px-3.5 py-2 rounded-xl bg-gymBlue hover:bg-blue-500 text-white text-xs font-bold transition shrink-0">Save</button>
+            </div>
+            <button onclick="clearCustomVideo()" class="text-[11px] text-slate-400 hover:text-red-400 transition">Reset to default video</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL (FINISH WORKOUT / RESET) ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-gymCard border border-gymBorder rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-white">Confirm Action</h3>
+        <p id="confirm-desc" class="text-sm text-slate-300 mt-1.5"></p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">Cancel</button>
+        <button id="confirm-action-btn" class="flex-1 py-2.5 rounded-xl bg-gymEmerald hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 border border-gymBorder text-white text-xs sm:text-sm font-semibold shadow-2xl whitespace-nowrap"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. DEFAULT 5-DAY HYPERTROPHY PROGRAM DATA
+     *************************************************************************/
+    const DEFAULT_PROGRAM = [
+      {
+        id: 'day1',
+        shortTitle: 'Day 1',
+        name: 'Day 1: Push',
+        subtitle: 'Chest, Shoulders & Triceps • Target ~40 min',
+        exercises: [
+          {
+            id: 'd1_e1',
+            name: 'Flat Barbell Bench Press',
+            swap: 'Dumbbell Bench Press',
+            muscle: 'Chest',
+            svgType: 'press',
+            targetSets: 3,
+            targetReps: '8-10',
+            defaultWeight: 135,
+            videoId: 'CayG6UYqL8g',
+            cues: [
+              'Retract shoulder blades into the bench',
+              'Lower bar with control to mid-chest',
+              'Drive feet flat and press explosively'
+            ]
+          },
+          {
+            id: 'd1_e2',
+            name: 'Incline Dumbbell Press',
+            swap: 'Seated Machine / Cable Chest Fly',
+            muscle: 'Upper Chest',
+            svgType: 'incline',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 50,
+            videoId: 'HrRJmAfjFVs',
+            cues: [
+              'Set bench to 30-degree incline',
+              'Keep elbows tucked at ~45 degrees',
+              'Control the stretch at the bottom'
+            ]
+          },
+          {
+            id: 'd1_e3',
+            name: 'Overhead Press',
+            swap: 'Machine Shoulder Press',
+            muscle: 'Shoulders',
+            svgType: 'overhead',
+            targetSets: 3,
+            targetReps: '8-10',
+            defaultWeight: 75,
+            videoId: 'GGpArq725ls',
+            cues: [
+              'Brace core and glutes tight',
+              'Press straight up, moving head slightly back then through',
+              'Control the bar back to upper chest'
+            ]
+          },
+          {
+            id: 'd1_e4',
+            name: 'Cable Lateral Raises',
+            swap: 'Dumbbell Lateral Raises',
+            muscle: 'Side Delts',
+            svgType: 'lateral',
+            targetSets: 3,
+            targetReps: '12-15',
+            defaultWeight: 15,
+            videoId: 'BGw_YA3KiHs',
+            cues: [
+              'Set cable at wrist/hip height',
+              'Sweep arm out to the side, leading with elbow',
+              'Pause briefly at shoulder height and lower slowly'
+            ]
+          },
+          {
+            id: 'd1_e5',
+            name: 'Rope Triceps Pushdowns',
+            swap: 'Overhead Cable Extension',
+            muscle: 'Triceps',
+            svgType: 'tricep',
+            targetSets: 3,
+            targetReps: '12-15',
+            defaultWeight: 45,
+            videoId: '-xa-6cQaZKY',
+            cues: [
+              'Pin elbows firmly to your ribs',
+              'Extend fully and split the rope at the bottom',
+              'Control the return until forearms hit ~90 degrees'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        shortTitle: 'Day 2',
+        name: 'Day 2: Quads & Calves',
+        subtitle: 'Quad-Focused Lower Body • Target ~40 min',
+        exercises: [
+          {
+            id: 'd2_e1',
+            name: 'Barbell Back Squat',
+            swap: 'Hack Squat',
+            muscle: 'Quads & Glutes',
+            svgType: 'squat',
+            targetSets: 3,
+            targetReps: '8-10',
+            defaultWeight: 155,
+            videoId: '',
+            cues: [
+              'Brace core before descending',
+              'Break at hips and knees together, tracking knees over toes',
+              'Drive up through mid-foot'
+            ]
+          },
+          {
+            id: 'd2_e2',
+            name: 'Leg Press',
+            swap: 'Bulgarian Split Squat',
+            muscle: 'Quads',
+            svgType: 'legpress',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 270,
+            videoId: 'yZmx_Ac3880',
+            cues: [
+              'Place feet shoulder-width, mid-to-low on platform for quads',
+              'Lower sled deep without lifting lower back off pad',
+              'Press smoothly without locking knees hard'
+            ]
+          },
+          {
+            id: 'd2_e3',
+            name: 'Leg Extension',
+            swap: 'Walking Lunges',
+            muscle: 'Quads',
+            svgType: 'legext',
+            targetSets: 3,
+            targetReps: '12-15',
+            defaultWeight: 90,
+            videoId: '',
+            cues: [
+              'Align knee joint with machine pivot point',
+              'Extend legs fully and squeeze quads for 1 second',
+              'Lower weight under control'
+            ]
+          },
+          {
+            id: 'd2_e4',
+            name: 'Seated Calf Raise',
+            swap: 'Standing Calf Raise',
+            muscle: 'Calves',
+            svgType: 'calf',
+            targetSets: 4,
+            targetReps: '12-15',
+            defaultWeight: 90,
+            videoId: '',
+            cues: [
+              'Drop heels all the way down for a full stretch',
+              'Pause 1 second at the bottom to eliminate bounce',
+              'Drive up onto big toes and squeeze hard'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        shortTitle: 'Day 3',
+        name: 'Day 3: Pull',
+        subtitle: 'Back, Rear Delts & Biceps • Target ~40 min',
+        exercises: [
+          {
+            id: 'd3_e1',
+            name: 'Lat Pulldown',
+            swap: 'Assisted Pull-Ups',
+            muscle: 'Lats',
+            svgType: 'pulldown',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 110,
+            videoId: '3PmWIGn0dwU',
+            cues: [
+              'Grip slightly wider than shoulder width',
+              'Drive elbows down toward hips, chest tall',
+              'Stretch lats fully at the top'
+            ]
+          },
+          {
+            id: 'd3_e2',
+            name: 'Seated Cable Row',
+            swap: 'Chest-Supported Row',
+            muscle: 'Mid Back',
+            svgType: 'row',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 100,
+            videoId: 'HSV1xzphRcY',
+            startTime: 197,
+            cues: [
+              'Keep torso upright with slight lean',
+              'Pull handle to lower ribs/stomach, squeezing shoulder blades',
+              'Control the stretch forward without rounding lower back'
+            ]
+          },
+          {
+            id: 'd3_e3',
+            name: 'Face Pulls',
+            swap: 'Rear Delt Fly',
+            muscle: 'Rear Delts',
+            svgType: 'facepull',
+            targetSets: 3,
+            targetReps: '12-15',
+            defaultWeight: 35,
+            videoId: '-MODnZdnmAQ',
+            cues: [
+              'Set rope at upper chest/eye level',
+              'Pull toward forehead while externally rotating hands',
+              'Squeeze rear delts and upper back for 1 second'
+            ]
+          },
+          {
+            id: 'd3_e4',
+            name: 'Dumbbell Bicep Curls',
+            swap: 'Cable Curls',
+            muscle: 'Biceps',
+            svgType: 'curl',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 30,
+            videoId: 'HSV1xzphRcY',
+            startTime: 369,
+            cues: [
+              'Keep elbows pinned slightly in front of torso',
+              'Curl with palms up without swinging momentum',
+              'Lower slowly for 2-3 seconds'
+            ]
+          },
+          {
+            id: 'd3_e5',
+            name: 'Hammer Curls',
+            swap: 'Preacher Curls',
+            muscle: 'Brachialis',
+            svgType: 'curl',
+            targetSets: 2,
+            targetReps: '12-15',
+            defaultWeight: 25,
+            videoId: 'XOEL4MgekYE',
+            cues: [
+              'Use neutral palms-facing-each-other grip',
+              'Curl smoothly to shoulder height',
+              'Control the eccentric to target brachialis and forearms'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day4',
+        shortTitle: 'Day 4',
+        name: 'Day 4: Upper',
+        subtitle: 'Upper Body Hypertrophy • Target ~40 min',
+        exercises: [
+          {
+            id: 'd4_e1',
+            name: 'Incline Barbell Press',
+            swap: 'Cable Chest Fly',
+            muscle: 'Upper Chest',
+            svgType: 'incline',
+            targetSets: 3,
+            targetReps: '8-10',
+            defaultWeight: 115,
+            videoId: 'SrqOu55lrYU',
+            cues: [
+              'Set bench to 30 degrees and pack shoulders',
+              'Lower bar to upper chest below collarbone',
+              'Press smoothly with controlled tempo'
+            ]
+          },
+          {
+            id: 'd4_e2',
+            name: 'Dumbbell Row',
+            swap: 'T-Bar Row',
+            muscle: 'Lats & Back',
+            svgType: 'row',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 55,
+            videoId: 'jO5gv181MGg',
+            cues: [
+              'Brace hand and knee firmly on bench',
+              'Row dumbbell back toward hip pocket, not straight up',
+              'Stretch lat fully at the bottom'
+            ]
+          },
+          {
+            id: 'd4_e3',
+            name: 'Arnold Press',
+            swap: 'Cable Lateral Raises',
+            muscle: 'Shoulders',
+            svgType: 'overhead',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 40,
+            videoId: '',
+            cues: [
+              'Start with dumbbells in front of shoulders, palms facing you',
+              'Rotate palms outward as you press overhead',
+              'Reverse the rotation smoothly on the way down'
+            ]
+          },
+          {
+            id: 'd4_e4',
+            name: 'Skull Crushers',
+            swap: 'Rope Pushdowns',
+            muscle: 'Triceps',
+            svgType: 'tricep',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 55,
+            videoId: 'jPjhQ2hsAds',
+            cues: [
+              'Angle upper arms slightly back behind vertical',
+              'Lower weight smoothly toward forehead/behind head',
+              'Extend elbows fully while keeping upper arms still'
+            ]
+          },
+          {
+            id: 'd4_e5',
+            name: 'EZ-Bar Curl',
+            swap: 'Incline Dumbbell Curl',
+            muscle: 'Biceps',
+            svgType: 'curl',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 50,
+            videoId: 'opFVuRi_3b8',
+            cues: [
+              'Grip angled inner/outer handles comfortably',
+              'Keep elbows locked at your sides',
+              'Squeeze biceps at the top and lower slowly'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day5',
+        shortTitle: 'Day 5',
+        name: 'Day 5: Lower',
+        subtitle: 'Hamstrings, Glutes & Calves • Target ~40 min',
+        exercises: [
+          {
+            id: 'd5_e1',
+            name: 'Romanian Deadlift',
+            swap: 'Seated Leg Curl',
+            muscle: 'Hamstrings',
+            svgType: 'rdl',
+            targetSets: 3,
+            targetReps: '8-10',
+            defaultWeight: 155,
+            videoId: 'aHEg-DDo4fY',
+            cues: [
+              'Soft bend in knees, keep bar close to thighs',
+              'Hinge hips straight back until hamstrings feel a deep stretch',
+              'Drive hips forward to stand tall without hyperextending'
+            ]
+          },
+          {
+            id: 'd5_e2',
+            name: 'Leg Press',
+            swap: 'Goblet Squat',
+            muscle: 'Quads & Glutes',
+            svgType: 'legpress',
+            targetSets: 3,
+            targetReps: '10-12',
+            defaultWeight: 270,
+            videoId: 'yZmx_Ac3880',
+            cues: [
+              'Keep lower back glued to the pad',
+              'Control the descent to full comfortable depth',
+              'Drive through full foot'
+            ]
+          },
+          {
+            id: 'd5_e3',
+            name: 'Lying Leg Curl',
+            swap: 'Glute Bridge',
+            muscle: 'Hamstrings',
+            svgType: 'legcurl',
+            targetSets: 3,
+            targetReps: '12-15',
+            defaultWeight: 80,
+            videoId: 'n5WDXD_mpVY',
+            cues: [
+              'Press hips firmly into the bench pad—do not lift butt',
+              'Curl heels smoothly toward glutes',
+              'Lower slowly for full hamstring tension'
+            ]
+          },
+          {
+            id: 'd5_e4',
+            name: 'Standing Calf Raise',
+            swap: 'Seated Calf Raise',
+            muscle: 'Calves',
+            svgType: 'calf',
+            targetSets: 4,
+            targetReps: '12-15',
+            defaultWeight: 135,
+            videoId: 'YMmgqO8Jo-k',
+            cues: [
+              'Keep knees straight (not hyperextended)',
+              'Pause 1 second in the deep bottom stretch',
+              'Press all the way onto the balls of your feet'
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'hypertrophy_40min_v1';
+
+    /*************************************************************************
+     * 2. STATE MANAGEMENT & PERSISTENCE
+     *************************************************************************/
+    let state = {
+      activeDayId: 'day1',
+      activeTab: 'workout',
+      swapped: {},       // { exerciseId: boolean }
+      logs: {},          // { exerciseId: [ { weight, reps, done }, ... ] }
+      previous: {},      // { exerciseId: [ "135x10", ... ] }
+      customVideos: {},  // { exerciseId: "youtubeVideoId" }
+      history: [],       // [ { id, date, dayId, dayName, durationSec, volume, completedSets, totalSets, details } ]
+      prefs: {
+        autoStartRest: true,
+        soundEnabled: true,
+        defaultRestSec: 90
+      }
+    };
+
+    // Live Timers (in-memory)
+    let sessionSeconds = 0;
+    let sessionInterval = null;
+
+    let restRemaining = 90;
+    let restTotal = 90;
+    let restInterval = null;
+
+    let activeModalExerciseId = null;
+
+    /**
+     * Build initial empty/default set arrays for every exercise
+     */
+    function buildDefaultLogs() {
+      const logs = {};
+      DEFAULT_PROGRAM.forEach(day => {
+        day.exercises.forEach(ex => {
+          const defaultReps = parseInt(ex.targetReps.split('-')[0], 10) || 10;
+          logs[ex.id] = Array.from({ length: ex.targetSets }, () => ({
+            weight: ex.defaultWeight,
+            reps: defaultReps,
+            done: false
+          }));
+        });
+      });
+      return logs;
+    }
+
+    /**
+     * Load state from localStorage safely
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            prefs: { ...state.prefs, ...(parsed.prefs || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load saved state:', e);
+      }
+
+      // Ensure every exercise has a valid log array
+      const defaults = buildDefaultLogs();
+      Object.keys(defaults).forEach(exId => {
+        if (!Array.isArray(state.logs[exId]) || state.logs[exId].length === 0) {
+          state.logs[exId] = defaults[exId];
+        }
+      });
+
+      restRemaining = state.prefs.defaultRestSec || 90;
+      restTotal = restRemaining;
+    }
+
+    /**
+     * Save state to localStorage
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /*************************************************************************
+     * 3. ANIMATED BIOMECHANICAL SVG GENERATOR
+     *************************************************************************/
+    function getFormSVG(type, isLarge = false) {
+      const sizeClass = isLarge ? 'w-40 h-32' : 'w-11 h-11';
+      const strokeW = isLarge ? '3.2' : '3.8';
+
+      const diagrams = {
+        press: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Bench -->
+            <line x1="15" y1="62" x2="85" y2="62" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <line x1="25" y1="62" x2="25" y2="74" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <line x1="75" y1="62" x2="75" y2="74" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <!-- Torso & Head -->
+            <circle cx="26" cy="52" r="6" fill="#64748B"/>
+            <line x1="34" y1="54" x2="72" y2="54" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <!-- Target Chest Highlight -->
+            <ellipse cx="46" cy="52" rx="8" ry="4" fill="#10B981" class="anim-muscle"/>
+            <!-- Moving Barbell & Arms -->
+            <g class="anim-up-down">
+              <line x1="46" y1="52" x2="46" y2="30" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <line x1="26" y1="30" x2="66" y2="30" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="22" y="23" width="5" height="14" rx="2" fill="#3B82F6"/>
+              <rect x="65" y="23" width="5" height="14" rx="2" fill="#3B82F6"/>
+            </g>
+          </svg>`,
+
+        incline: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Incline Bench -->
+            <line x1="22" y1="40" x2="62" y2="64" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <line x1="62" y1="64" x2="82" y2="64" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <!-- Torso -->
+            <circle cx="28" cy="34" r="6" fill="#64748B"/>
+            <line x1="34" y1="40" x2="62" y2="56" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="44" cy="45" r="5" fill="#10B981" class="anim-muscle"/>
+            <!-- Moving Dumbbells -->
+            <g class="anim-up-down">
+              <line x1="44" y1="45" x2="44" y2="22" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <rect x="36" y="18" width="16" height="6" rx="3" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        overhead: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Standing Body -->
+            <circle cx="50" cy="28" r="6" fill="#64748B"/>
+            <line x1="50" y1="35" x2="50" y2="58" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="50" y1="58" x2="42" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="50" y1="58" x2="58" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Delts Highlight -->
+            <circle cx="41" cy="38" r="4.5" fill="#10B981" class="anim-muscle"/>
+            <circle cx="59" cy="38" r="4.5" fill="#10B981" class="anim-muscle"/>
+            <!-- Barbell Press -->
+            <g class="anim-up-down">
+              <line x1="36" y1="36" x2="36" y2="24" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <line x1="64" y1="36" x2="64" y2="24" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <line x1="22" y1="24" x2="78" y2="24" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="18" y="19" width="5" height="10" rx="2" fill="#3B82F6"/>
+              <rect x="77" y="19" width="5" height="10" rx="2" fill="#3B82F6"/>
+            </g>
+          </svg>`,
+
+        lateral: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <circle cx="50" cy="20" r="6" fill="#64748B"/>
+            <line x1="50" y1="27" x2="50" y2="54" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="50" y1="54" x2="43" y2="73" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="50" y1="54" x2="57" y2="73" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="58" cy="31" r="5" fill="#10B981" class="anim-muscle"/>
+            <!-- Sweeping Arm -->
+            <g style="transform-origin: 54px 31px;" class="anim-swing-up">
+              <line x1="54" y1="31" x2="62" y2="56" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <circle cx="62" cy="58" r="4" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        tricep: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Cable Anchor -->
+            <line x1="24" y1="8" x2="24" y2="74" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="56" cy="20" r="6" fill="#64748B"/>
+            <line x1="56" y1="27" x2="56" y2="56" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="56" y1="56" x2="50" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="56" y1="56" x2="62" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Tricep Highlight -->
+            <ellipse cx="52" cy="37" rx="3.5" ry="6" fill="#10B981" class="anim-muscle"/>
+            <!-- Moving Forearm & Rope -->
+            <g class="anim-down-up">
+              <line x1="24" y1="12" x2="42" y2="38" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2"/>
+              <line x1="52" y1="40" x2="40" y2="40" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <circle cx="38" cy="40" r="3.5" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        squat: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <line x1="15" y1="74" x2="85" y2="74" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <g class="anim-down-up">
+              <circle cx="50" cy="18" r="6" fill="#64748B"/>
+              <!-- Barbell -->
+              <line x1="26" y1="25" x2="74" y2="25" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="22" y="20" width="5" height="10" rx="2" fill="#3B82F6"/>
+              <rect x="73" y="20" width="5" height="10" rx="2" fill="#3B82F6"/>
+              <!-- Torso & Quads -->
+              <line x1="50" y1="25" x2="50" y2="46" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+              <line x1="50" y1="46" x2="38" y2="60" stroke="#10B981" stroke-width="5" stroke-linecap="round" class="anim-muscle"/>
+              <line x1="50" y1="46" x2="62" y2="60" stroke="#10B981" stroke-width="5" stroke-linecap="round" class="anim-muscle"/>
+            </g>
+            <line x1="38" y1="60" x2="40" y2="73" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="62" y1="60" x2="60" y2="73" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`,
+
+        legpress: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Seat & Rail -->
+            <line x1="20" y1="66" x2="82" y2="20" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="24" cy="48" r="5.5" fill="#64748B"/>
+            <line x1="28" y1="54" x2="44" y2="62" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <!-- Moving Sled & Legs -->
+            <g class="anim-up-down">
+              <line x1="44" y1="62" x2="64" y2="40" stroke="#10B981" stroke-width="5.5" stroke-linecap="round" class="anim-muscle"/>
+              <line x1="62" y1="28" x2="76" y2="44" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </svg>`,
+
+        legext: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Seat -->
+            <line x1="26" y1="26" x2="26" y2="54" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <line x1="26" y1="54" x2="54" y2="54" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <!-- Seated Person -->
+            <circle cx="32" cy="24" r="5.5" fill="#64748B"/>
+            <line x1="32" y1="31" x2="32" y2="49" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="32" y1="49" x2="54" y2="49" stroke="#10B981" stroke-width="6" stroke-linecap="round" class="anim-muscle"/>
+            <!-- Extending Lower Leg -->
+            <g style="transform-origin: 54px 49px;" class="anim-swing-leg">
+              <line x1="54" y1="49" x2="54" y2="72" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="58" cy="68" r="4" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        calf: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Step Block -->
+            <rect x="34" y="64" width="32" height="10" rx="2" fill="#334155"/>
+            <g class="anim-up-down">
+              <circle cx="50" cy="18" r="6" fill="#64748B"/>
+              <line x1="50" y1="25" x2="50" y2="48" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+              <line x1="46" y1="48" x2="46" y2="64" stroke="#10B981" stroke-width="5" stroke-linecap="round" class="anim-muscle"/>
+              <line x1="54" y1="48" x2="54" y2="64" stroke="#10B981" stroke-width="5" stroke-linecap="round" class="anim-muscle"/>
+            </g>
+          </svg>`,
+
+        pulldown: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <line x1="50" y1="4" x2="50" y2="22" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2"/>
+            <!-- Seated Body -->
+            <circle cx="50" cy="36" r="6" fill="#64748B"/>
+            <line x1="50" y1="43" x2="50" y2="66" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="44" cy="52" rx="4" ry="8" fill="#10B981" class="anim-muscle"/>
+            <ellipse cx="56" cy="52" rx="4" ry="8" fill="#10B981" class="anim-muscle"/>
+            <!-- Moving Bar -->
+            <g class="anim-down-up">
+              <line x1="24" y1="20" x2="76" y2="20" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="30" y1="20" x2="43" y2="44" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <line x1="70" y1="20" x2="57" y2="44" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+            </g>
+          </svg>`,
+
+        row: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Cable Anchor -->
+            <line x1="16" y1="16" x2="16" y2="70" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <!-- Seated Body -->
+            <circle cx="66" cy="26" r="6" fill="#64748B"/>
+            <line x1="66" y1="33" x2="66" y2="58" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="66" y1="58" x2="36" y2="58" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+            <!-- Back Highlight -->
+            <ellipse cx="70" cy="44" rx="4" ry="8" fill="#10B981" class="anim-muscle"/>
+            <!-- Pulling Arm -->
+            <g class="anim-left-right">
+              <line x1="16" y1="44" x2="46" y2="44" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2"/>
+              <line x1="64" y1="42" x2="44" y2="44" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <circle cx="44" cy="44" r="3.5" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        facepull: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <line x1="18" y1="12" x2="18" y2="72" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="64" cy="24" r="6" fill="#64748B"/>
+            <line x1="64" y1="31" x2="64" y2="58" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="64" y1="58" x2="58" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="64" y1="58" x2="70" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="66" cy="34" r="5" fill="#10B981" class="anim-muscle"/>
+            <g class="anim-left-right">
+              <line x1="18" y1="26" x2="46" y2="26" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2"/>
+              <line x1="62" y1="34" x2="46" y2="26" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <circle cx="46" cy="26" r="3.5" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        curl: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <circle cx="46" cy="20" r="6" fill="#64748B"/>
+            <line x1="46" y1="27" x2="46" y2="56" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="46" y1="56" x2="42" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="46" y1="56" x2="52" y2="74" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Bicep Highlight -->
+            <ellipse cx="52" cy="38" rx="4" ry="6" fill="#10B981" class="anim-muscle"/>
+            <!-- Curling Forearm -->
+            <g style="transform-origin: 50px 44px;" class="anim-swing-up">
+              <line x1="50" y1="44" x2="66" y2="56" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <circle cx="68" cy="57" r="4" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        rdl: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <line x1="15" y1="74" x2="85" y2="74" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <!-- Legs & Hamstrings -->
+            <line x1="46" y1="48" x2="44" y2="73" stroke="#10B981" stroke-width="5.5" stroke-linecap="round" class="anim-muscle"/>
+            <!-- Hinging Torso & Bar -->
+            <g style="transform-origin: 46px 48px;" class="anim-hinge">
+              <line x1="46" y1="48" x2="46" y2="24" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="46" cy="16" r="5.5" fill="#64748B"/>
+              <line x1="48" y1="28" x2="54" y2="54" stroke="#3B82F6" stroke-width="${strokeW}" stroke-linecap="round"/>
+              <circle cx="54" cy="56" r="4.5" fill="#F8FAFC"/>
+            </g>
+          </svg>`,
+
+        legcurl: `
+          <svg class="${sizeClass}" viewBox="0 0 100 80" fill="none">
+            <!-- Bench -->
+            <line x1="16" y1="54" x2="72" y2="54" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <!-- Lying Body -->
+            <circle cx="24" cy="44" r="5.5" fill="#64748B"/>
+            <line x1="30" y1="48" x2="58" y2="48" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="52" cy="45" rx="8" ry="3.5" fill="#10B981" class="anim-muscle"/>
+            <!-- Curling Lower Leg -->
+            <g style="transform-origin: 58px 48px;" class="anim-curl-leg">
+              <line x1="58" y1="48" x2="82" y2="48" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="82" cy="44" r="3.5" fill="#F8FAFC"/>
+            </g>
+          </svg>`
+      };
+
+      return diagrams[type] || diagrams.press;
+    }
+
+    /*************************************************************************
+     * 4. RENDERING FUNCTIONS
+     *************************************************************************/
+    function getActiveDay() {
+      return DEFAULT_PROGRAM.find(d => d.id === state.activeDayId) || DEFAULT_PROGRAM[0];
+    }
+
+    function findExerciseById(exId) {
+      for (const day of DEFAULT_PROGRAM) {
+        const found = day.exercises.find(e => e.id === exId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    /**
+     * Render 5-Day Split Selector Tabs
+     */
+    function renderDaySelector() {
+      const container = document.getElementById('day-selector');
+      container.innerHTML = DEFAULT_PROGRAM.map(day => {
+        const isActive = day.id === state.activeDayId;
+        const activeClasses = isActive
+          ? 'bg-gymBlue text-white border-gymBlue shadow-lg shadow-gymBlue/25'
+          : 'bg-gymCard text-slate-300 border-gymBorder hover:bg-gymCardHover';
+        return `
+          <button onclick="selectDay('${day.id}')" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition active:scale-95 ${activeClasses}">
+            ${day.shortTitle} <span class="font-medium opacity-80 hidden sm:inline">• ${day.name.split(': ')[1]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Render all exercise cards for the active day
+     */
+    function renderWorkout() {
+      const day = getActiveDay();
+      document.getElementById('current-day-title').textContent = day.name;
+      document.getElementById('current-day-subtitle').textContent = day.subtitle;
+
+      const container = document.getElementById('exercise-list');
+      container.innerHTML = day.exercises.map(ex => {
+        const isSwapped = !!state.swapped[ex.id];
+        const displayName = isSwapped ? ex.swap : ex.name;
+        const sets = state.logs[ex.id] || [];
+        const prevList = state.previous[ex.id] || [];
+        const allDone = sets.length > 0 && sets.every(s => s.done);
+
+        const setRowsHtml = sets.map((s, idx) => {
+          const prevText = prevList[idx] || '—';
+          const rowBg = s.done ? 'bg-gymEmerald/10 border-gymEmerald/30' : 'bg-gymBg/70 border-gymBorder/70';
+          const checkBtn = s.done
+            ? 'bg-gymEmerald text-slate-950 border-gymEmerald shadow-md shadow-gymEmerald/25'
+            : 'bg-slate-800 text-slate-400 border-gymBorder hover:border-slate-500';
+
+          return `
+            <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 p-1.5 rounded-xl border transition-colors ${rowBg}">
+              <div class="col-span-1 text-center text-xs font-bold ${s.done ? 'text-gymEmerald' : 'text-slate-400'}">${idx + 1}</div>
+              <div class="col-span-3 text-center text-[11px] font-medium text-slate-400 truncate" title="Previous session">${prevText}</div>
+              <div class="col-span-3">
+                <input type="number" inputmode="decimal" value="${s.weight}" onchange="updateSet('${ex.id}', ${idx}, 'weight', this.value)"
+                  class="w-full text-center bg-gymCard border border-gymBorder rounded-lg py-2 text-sm font-bold text-white focus:outline-none focus:border-gymBlue" aria-label="Weight in lbs" />
+              </div>
+              <div class="col-span-3">
+                <input type="number" inputmode="numeric" value="${s.reps}" onchange="updateSet('${ex.id}', ${idx}, 'reps', this.value)"
+                  class="w-full text-center bg-gymCard border border-gymBorder rounded-lg py-2 text-sm font-bold text-white focus:outline-none focus:border-gymBlue" aria-label="Reps" />
+              </div>
+              <div class="col-span-2 flex justify-center">
+                <button onclick="toggleSetDone('${ex.id}', ${idx})" class="w-10 h-10 rounded-xl border flex items-center justify-center transition active:scale-90 ${checkBtn}" aria-label="Complete Set">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-gymCard border ${allDone ? 'border-gymEmerald/50' : 'border-gymBorder'} rounded-2xl p-3.5 sm:p-4 transition-colors">
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-2.5 mb-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div onclick="openVideoModal('${ex.id}')" class="w-12 h-12 rounded-xl bg-gymBg border border-gymBorder flex items-center justify-center shrink-0 cursor-pointer hover:border-gymBlue transition">
+                  ${getFormSVG(ex.svgType, false)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md bg-gymBlue/15 text-gymBlue text-[10px] font-bold uppercase tracking-wider">${ex.muscle}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${ex.targetSets} × ${ex.targetReps}</span>
+                    ${isSwapped ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-bold">Swapped</span>' : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-white truncate mt-0.5">${displayName}</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons Row: Form & Video + Swap -->
+            <div class="flex items-center gap-2 mb-3">
+              <button onclick="openVideoModal('${ex.id}')" class="flex-1 py-2 px-3 rounded-xl bg-gymBlue/15 hover:bg-gymBlue/25 border border-gymBlue/30 text-gymBlue text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                Form &amp; Video
+              </button>
+              <button onclick="toggleSwap('${ex.id}')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-gymBorder text-slate-200 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5" title="Swap with ${isSwapped ? ex.name : ex.swap}">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                Swap
+              </button>
+            </div>
+
+            <!-- Set Table Header -->
+            <div class="grid grid-cols-12 gap-1.5 sm:gap-2 px-1.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">
+              <div class="col-span-1">Set</div>
+              <div class="col-span-3">Prev</div>
+              <div class="col-span-3">lbs</div>
+              <div class="col-span-3">Reps</div>
+              <div class="col-span-2">Done</div>
+            </div>
+
+            <!-- Sets List -->
+            <div class="space-y-1.5">
+              ${setRowsHtml}
+            </div>
+
+            <!-- Add / Remove Set Footer -->
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <button onclick="addSet('${ex.id}')" class="flex-1 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-dashed border-gymBorder text-slate-300 hover:text-white text-xs font-semibold transition active:scale-95">
+                + Add Set
+              </button>
+              ${sets.length > 1 ? `
+                <button onclick="removeLastSet('${ex.id}')" class="px-3 py-2 rounded-xl bg-slate-800/40 hover:bg-red-500/15 text-slate-400 hover:text-red-400 text-xs font-semibold transition" title="Remove last set">
+                  −
+                </button>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateSessionStats();
+    }
+
+    /**
+     * Update top bar volume, completed sets, and progress bar
+     */
+    function updateSessionStats() {
+      const day = getActiveDay();
+      let totalVolume = 0;
+      let completedSets = 0;
+      let totalSets = 0;
+
+      day.exercises.forEach(ex => {
+        const sets = state.logs[ex.id] || [];
+        sets.forEach(s => {
+          totalSets++;
+          if (s.done) {
+            completedSets++;
+            totalVolume += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+          }
+        });
+      });
+
+      document.getElementById('total-volume').textContent = `${totalVolume.toLocaleString()} lbs`;
+      document.getElementById('sets-counter').textContent = `${completedSets} / ${totalSets}`;
+      const pct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+      document.getElementById('session-progress-bar').style.width = `${pct}%`;
+    }
+
+    /**
+     * Render History Tab
+     */
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const badge = document.getElementById('history-count-badge');
+      badge.textContent = `${state.history.length} Session${state.history.length === 1 ? '' : 's'}`;
+
+      if (state.history.length === 0) {
+        list.innerHTML = `
+          <div class="bg-gymCard border border-gymBorder rounded-2xl p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-800 mx-auto flex items-center justify-center mb-3 text-slate-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold text-white">No Saved Workouts Yet</h3>
+            <p class="text-xs text-slate-400 mt-1">Check off your sets and tap "Finish &amp; Save" to log your progress.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.history.map(item => `
+        <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">${item.dayName}</h3>
+              <p class="text-xs text-slate-400">${item.date}</p>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-gymEmerald">${item.volume.toLocaleString()} lbs</div>
+              <div class="text-[11px] text-slate-400">${formatTime(item.durationSec)} • ${item.completedSets}/${item.totalSets} sets</div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-gymBorder/70 space-y-1">
+            ${item.details.map(d => `
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-300 truncate pr-2">${d.name}</span>
+                <span class="text-slate-400 font-mono shrink-0">${d.summary}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Render Settings Preferences UI
+     */
+    function renderSettings() {
+      const autoBtn = document.getElementById('pref-autostart');
+      autoBtn.className = `w-12 h-7 rounded-full transition-colors relative ${state.prefs.autoStartRest ? 'bg-gymEmerald' : 'bg-slate-700'}`;
+      autoBtn.firstElementChild.className = `block w-5 h-5 bg-white rounded-full shadow transform transition-transform ${state.prefs.autoStartRest ? 'translate-x-6' : 'translate-x-1'}`;
+
+      const soundBtn = document.getElementById('pref-sound');
+      soundBtn.className = `w-12 h-7 rounded-full transition-colors relative ${state.prefs.soundEnabled ? 'bg-gymEmerald' : 'bg-slate-700'}`;
+      soundBtn.firstElementChild.className = `block w-5 h-5 bg-white rounded-full shadow transform transition-transform ${state.prefs.soundEnabled ? 'translate-x-6' : 'translate-x-1'}`;
+
+      [60, 90, 120].forEach(sec => {
+        const el = document.getElementById(`def-rest-${sec}`);
+        if (state.prefs.defaultRestSec === sec) {
+          el.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-gymBlue bg-gymBlue/20 text-gymBlue';
+        } else {
+          el.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-gymBorder bg-slate-800 text-slate-300';
+        }
+      });
+
+      // Update floating dock sound icon
+      const dockSound = document.getElementById('dock-sound-btn');
+      if (state.prefs.soundEnabled) {
+        dockSound.className = 'p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-gymEmerald transition active:scale-95';
+        dockSound.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/></svg>`;
+      } else {
+        dockSound.className = 'p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-500 transition active:scale-95';
+        dockSound.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>`;
+      }
+    }
+
+    /*************************************************************************
+     * 5. WORKOUT INTERACTIONS
+     *************************************************************************/
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['workout', 'history', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.className = 'nav-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gymBlue text-white';
+        } else {
+          btn.className = 'nav-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+        }
+      });
+      if (tab === 'history') renderHistory();
+      if (tab === 'settings') renderSettings();
+    }
+
+    function selectDay(dayId) {
+      state.activeDayId = dayId;
+      saveState();
+      renderDaySelector();
+      renderWorkout();
+    }
+
+    function updateSet(exId, idx, field, value) {
+      if (!state.logs[exId] || !state.logs[exId][idx]) return;
+      const num = field === 'weight' ? parseFloat(value) : parseInt(value, 10);
+      state.logs[exId][idx][field] = isNaN(num) || num < 0 ? 0 : num;
+      saveState();
+      updateSessionStats();
+    }
+
+    function toggleSetDone(exId, idx) {
+      if (!state.logs[exId] || !state.logs[exId][idx]) return;
+      const setObj = state.logs[exId][idx];
+      setObj.done = !setObj.done;
+      saveState();
+      renderWorkout();
+
+      // Auto-start session stopwatch on first checked set if not running
+      if (setObj.done && !sessionInterval && sessionSeconds === 0) {
+        toggleSessionTimer();
+      }
+
+      // Auto-start rest timer if enabled
+      if (setObj.done && state.prefs.autoStartRest) {
+        startRestTimer(state.prefs.defaultRestSec || 90);
+      }
+    }
+
+    function addSet(exId) {
+      const sets = state.logs[exId] || [];
+      const last = sets[sets.length - 1] || { weight: 0, reps: 10 };
+      sets.push({ weight: last.weight, reps: last.reps, done: false });
+      state.logs[exId] = sets;
+      saveState();
+      renderWorkout();
+    }
+
+    function removeLastSet(exId) {
+      const sets = state.logs[exId] || [];
+      if (sets.length <= 1) return;
+      sets.pop();
+      saveState();
+      renderWorkout();
+    }
+
+    function toggleSwap(exId) {
+      state.swapped[exId] = !state.swapped[exId];
+      saveState();
+      renderWorkout();
+      const ex = findExerciseById(exId);
+      const activeName = state.swapped[exId] ? ex.swap : ex.name;
+      showToast(`Switched to ${activeName}`);
+    }
+
+    /*************************************************************************
+     * 6. FORM & VIDEO MODAL + CUSTOM YOUTUBE LINKS
+     *************************************************************************/
+    function extractYouTubeId(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      // Already an 11-char ID
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      // Match standard, short, embed, or shorts URLs
+      const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function openVideoModal(exId) {
+      const ex = findExerciseById(exId);
+      if (!ex) return;
+      activeModalExerciseId = exId;
+
+      const isSwapped = !!state.swapped[exId];
+      const displayName = isSwapped ? ex.swap : ex.name;
+
+      document.getElementById('modal-muscle-badge').textContent = ex.muscle;
+      document.getElementById('modal-exercise-title').textContent = displayName;
+      document.getElementById('modal-svg-container').innerHTML = getFormSVG(ex.svgType, true);
+
+      // Form cues
+      document.getElementById('modal-cues-list').innerHTML = ex.cues.map(cue => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-gymEmerald mt-2 shrink-0"></span>
+          <span>${cue}</span>
+        </li>
+      `).join('');
+
+      // YouTube Search Fallback Link (always available for primary & swap)
+      const encoded = encodeURIComponent(displayName);
+      document.getElementById('modal-youtube-search-link').href = `https://www.youtube.com/results?search_query=${encoded}+proper+form+short`;
+
+      // Determine video ID (custom overrides default; if swapped and no custom, hide default embed)
+      const customId = state.customVideos[exId] || '';
+      const effectiveVideoId = customId || (!isSwapped ? ex.videoId : '');
+
+      const videoWrapper = document.getElementById('modal-video-wrapper');
+      const iframe = document.getElementById('modal-youtube-iframe');
+
+      if (effectiveVideoId) {
+        const startParam = (!customId && ex.startTime) ? `&start=${ex.startTime}` : '';
+        iframe.src = `https://www.youtube-nocookie.com/embed/${effectiveVideoId}?rel=0${startParam}`;
+        videoWrapper.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        videoWrapper.classList.add('hidden');
+      }
+
+      // Reset collapsible custom video input
+      document.getElementById('custom-video-input').value = customId;
+      document.getElementById('custom-video-panel').classList.add('hidden');
+      document.getElementById('custom-video-chevron').classList.remove('rotate-180');
+
+      const modal = document.getElementById('video-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      // Stop YouTube playback
+      document.getElementById('modal-youtube-iframe').src = '';
+      activeModalExerciseId = null;
+    }
+
+    function toggleCustomVideoSection() {
+      const panel = document.getElementById('custom-video-panel');
+      const chev = document.getElementById('custom-video-chevron');
+      panel.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    function saveCustomVideo() {
+      if (!activeModalExerciseId) return;
+      const raw = document.getElementById('custom-video-input').value;
+      const vid = extractYouTubeId(raw);
+      if (!vid) {
+        showToast('Please enter a valid YouTube URL or 11-char ID');
+        return;
+      }
+      state.customVideos[activeModalExerciseId] = vid;
+      saveState();
+      openVideoModal(activeModalExerciseId);
+      showToast('Custom tutorial video saved!');
+    }
+
+    function clearCustomVideo() {
+      if (!activeModalExerciseId) return;
+      delete state.customVideos[activeModalExerciseId];
+      saveState();
+      openVideoModal(activeModalExerciseId);
+      showToast('Reset to default video');
+    }
+
+    /*************************************************************************
+     * 7. LIVE 40-MINUTE SESSION STOPWATCH & FLOATING REST TIMER + WEB AUDIO
+     *************************************************************************/
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateSessionClockUI() {
+      const clockEl = document.getElementById('session-clock');
+      const dotEl = document.getElementById('session-dot');
+      clockEl.textContent = formatTime(sessionSeconds);
+
+      // Amber at 35 min (2100s), Red past 40 min (2400s)
+      if (sessionSeconds >= 2400) {
+        clockEl.className = 'font-mono text-base sm:text-lg font-bold tracking-tight text-red-400';
+      } else if (sessionSeconds >= 2100) {
+        clockEl.className = 'font-mono text-base sm:text-lg font-bold tracking-tight text-amber-400';
+      } else {
+        clockEl.className = 'font-mono text-base sm:text-lg font-bold tracking-tight text-white';
+      }
+
+      dotEl.className = sessionInterval
+        ? 'w-2 h-2 rounded-full bg-gymEmerald animate-pulse'
+        : 'w-2 h-2 rounded-full bg-slate-500';
+    }
+
+    function toggleSessionTimer() {
+      const btn = document.getElementById('session-toggle-btn');
+      if (sessionInterval) {
+        clearInterval(sessionInterval);
+        sessionInterval = null;
+        btn.textContent = 'Resume';
+      } else {
+        sessionInterval = setInterval(() => {
+          sessionSeconds++;
+          updateSessionClockUI();
+        }, 1000);
+        btn.textContent = 'Pause';
+      }
+      updateSessionClockUI();
+    }
+
+    function resetSessionTimer() {
+      if (sessionInterval) {
+        clearInterval(sessionInterval);
+        sessionInterval = null;
+      }
+      sessionSeconds = 0;
+      document.getElementById('session-toggle-btn').textContent = 'Start';
+      updateSessionClockUI();
+    }
+
+    /**
+     * Play clean double-beep using Web Audio API
+     */
+    function playRestBeep() {
+      if (!state.prefs.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [0, 0.22].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.17);
+        });
+      } catch (e) {
+        console.warn('Web Audio unavailable:', e);
+      }
+    }
+
+    function updateRestUI() {
+      const display = document.getElementById('rest-display');
+      const bar = document.getElementById('rest-progress-bar');
+      const btn = document.getElementById('rest-toggle-btn');
+
+      display.textContent = formatTime(restRemaining);
+      display.className = restRemaining === 0
+        ? 'font-mono text-xl sm:text-2xl font-extrabold text-gymEmerald leading-tight'
+        : 'font-mono text-xl sm:text-2xl font-extrabold text-white leading-tight';
+
+      const pct = restTotal > 0 ? Math.min(100, Math.round((restRemaining / restTotal) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+      btn.textContent = restInterval ? 'Pause' : 'Start';
+    }
+
+    function startRestTimer(seconds) {
+      if (restInterval) clearInterval(restInterval);
+      restTotal = seconds;
+      restRemaining = seconds;
+      restInterval = setInterval(() => {
+        if (restRemaining > 0) {
+          restRemaining--;
+          updateRestUI();
+          if (restRemaining === 0) {
+            clearInterval(restInterval);
+            restInterval = null;
+            updateRestUI();
+            playRestBeep();
+            showToast('Rest complete — next set!');
+          }
+        }
+      }, 1000);
+      updateRestUI();
+    }
+
+    function toggleRestTimer() {
+      if (restInterval) {
+        clearInterval(restInterval);
+        restInterval = null;
+        updateRestUI();
+      } else {
+        if (restRemaining <= 0) {
+          restRemaining = state.prefs.defaultRestSec || 90;
+          restTotal = restRemaining;
+        }
+        startRestTimer(restRemaining);
+      }
+    }
+
+    function adjustRestTimer(delta) {
+      restRemaining = Math.max(0, restRemaining + delta);
+      if (restRemaining > restTotal) restTotal = restRemaining;
+      updateRestUI();
+    }
+
+    function skipRestTimer() {
+      if (restInterval) {
+        clearInterval(restInterval);
+        restInterval = null;
+      }
+      restRemaining = 0;
+      updateRestUI();
+    }
+
+    /*************************************************************************
+     * 8. FINISH WORKOUT, PREFERENCES & BACKUP/RESTORE
+     *************************************************************************/
+    function openFinishModal() {
+      const day = getActiveDay();
+      let completedSets = 0;
+      let totalVolume = 0;
+      day.exercises.forEach(ex => {
+        (state.logs[ex.id] || []).forEach(s => {
+          if (s.done) {
+            completedSets++;
+            totalVolume += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+          }
+        });
+      });
+
+      document.getElementById('confirm-title').textContent = `Finish ${day.name}?`;
+      document.getElementById('confirm-desc').textContent =
+        completedSets > 0
+          ? `This will archive ${completedSets} completed sets (${totalVolume.toLocaleString()} lbs) to History, update your "Previous" targets, and reset checkmarks for next week.`
+          : `You haven't checked off any sets yet. Save this session anyway?`;
+
+      const actionBtn = document.getElementById('confirm-action-btn');
+      actionBtn.className = 'flex-1 py-2.5 rounded-xl bg-gymEmerald hover:bg-emerald-400 text-slate-950 font-bold text-sm transition';
+      actionBtn.textContent = 'Save Session';
+      actionBtn.onclick = finishAndSaveWorkout;
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function finishAndSaveWorkout() {
+      const day = getActiveDay();
+      let totalVolume = 0;
+      let completedSets = 0;
+      let totalSets = 0;
+      const details = [];
+
+      day.exercises.forEach(ex => {
+        const sets = state.logs[ex.id] || [];
+        const activeName = state.swapped[ex.id] ? ex.swap : ex.name;
+        const doneSets = [];
+        const newPrev = [];
+
+        sets.forEach(s => {
+          totalSets++;
+          newPrev.push(`${s.weight}×${s.reps}`);
+          if (s.done) {
+            completedSets++;
+            totalVolume += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+            doneSets.push(`${s.weight}×${s.reps}`);
+          }
+          // Uncheck for next session while keeping weights/reps
+          s.done = false;
+        });
+
+        // Update previous benchmarks if at least 1 set was done
+        if (doneSets.length > 0) {
+          state.previous[ex.id] = newPrev;
+          details.push({
+            name: activeName,
+            summary: `${doneSets.length} sets (top ${doneSets[0]})`
+          });
+        }
+      });
+
+      const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        dayId: day.id,
+        dayName: day.name,
+        durationSec: sessionSeconds,
+        volume: totalVolume,
+        completedSets,
+        totalSets,
+        details: details.length ? details : [{ name: 'No sets checked', summary: '—' }]
+      };
+
+      state.history.unshift(entry);
+      saveState();
+      closeConfirmModal();
+      resetSessionTimer();
+      skipRestTimer();
+      renderWorkout();
+      showToast('Workout saved to History!');
+    }
+
+    function openResetModal() {
+      document.getElementById('confirm-title').textContent = 'Reset All Data?';
+      document.getElementById('confirm-desc').textContent = 'This will permanently erase your workout history, saved weights, exercise swaps, and custom video links.';
+
+      const actionBtn = document.getElementById('confirm-action-btn');
+      actionBtn.className = 'flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white font-bold text-sm transition';
+      actionBtn.textContent = 'Yes, Reset';
+      actionBtn.onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          activeDayId: 'day1',
+          activeTab: 'workout',
+          swapped: {},
+          logs: buildDefaultLogs(),
+          previous: {},
+          customVideos: {},
+          history: [],
+          prefs: { autoStartRest: true, soundEnabled: true, defaultRestSec: 90 }
+        };
+        saveState();
+        closeConfirmModal();
+        resetSessionTimer();
+        skipRestTimer();
+        renderDaySelector();
+        renderWorkout();
+        renderHistory();
+        renderSettings();
+        showToast('App reset to defaults');
+      };
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePreference(key) {
+      state.prefs[key] = !state.prefs[key];
+      saveState();
+      renderSettings();
+    }
+
+    function setDefaultRest(sec) {
+      state.prefs.defaultRestSec = sec;
+      saveState();
+      renderSettings();
+      showToast(`Default rest set to ${sec}s`);
+    }
+
+    function exportDataFile() {
+      const json = JSON.stringify(state, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hypertrophy-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded');
+    }
+
+    function copyDataToClipboard() {
+      const json = JSON.stringify(state);
+      const textarea = document.createElement('textarea');
+      textarea.value = json;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Backup JSON copied to clipboard');
+      } catch (e) {
+        showToast('Copy failed — use Download instead');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function applyImportedJson(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !parsed.logs) {
+          throw new Error('Invalid backup structure');
+        }
+        state = {
+          ...state,
+          ...parsed,
+          prefs: { ...state.prefs, ...(parsed.prefs || {}) }
+        };
+        saveState();
+        renderDaySelector();
+        renderWorkout();
+        renderHistory();
+        renderSettings();
+        document.getElementById('import-json-input').value = '';
+        showToast('Backup restored successfully!');
+      } catch (e) {
+        showToast('Invalid JSON backup format');
+      }
+    }
+
+    function importDataFromText() {
+      const raw = document.getElementById('import-json-input').value.trim();
+      if (!raw) {
+        showToast('Paste your JSON backup first');
+        return;
+      }
+      applyImportedJson(raw);
+    }
+
+    function importDataFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => applyImportedJson(e.target.result);
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /*************************************************************************
+     * 9. TOAST HELPER & INITIALIZATION
+     *************************************************************************/
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth; // trigger reflow
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Close modals on backdrop click
+    document.getElementById('video-modal').addEventListener('click', e => {
+      if (e.target.id === 'video-modal') closeVideoModal();
+    });
+    document.getElementById('confirm-modal').addEventListener('click', e => {
+      if (e.target.id === 'confirm-modal') closeConfirmModal();
+    });
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDaySelector();
+      renderWorkout();
+      renderSettings();
+      updateSessionClockUI();
+      updateRestUI();
+    });
+  </script>
+</body>
+</html>
+```

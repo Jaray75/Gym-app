@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Recomp Tracker" />
+  <title>Recomp &amp; Hypertrophy Tracker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            gymBg: '#0B0F17',
+            gymCard: '#141B26',
+            gymCardHover: '#1B2433',
+            gymBorder: '#232E40',
+            gymEmerald: '#10B981',
+            gymBlue: '#3B82F6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #0B0F17;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F17; }
+    ::-webkit-scrollbar-thumb { background: #232E40; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes moveUpDown { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+    @keyframes swingArc { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-38deg); } }
+    @keyframes swingLeg { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-45deg); } }
+    @keyframes musclePulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .anim-up-down { animation: moveUpDown 2.2s ease-in-out infinite; }
+    .anim-swing-arc { animation: swingArc 2.2s ease-in-out infinite; }
+    .anim-swing-leg { animation: swingLeg 2.2s ease-in-out infinite; }
+    .anim-muscle { animation: musclePulse 2.2s ease-in-out infinite; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .toast-enter { animation: toastIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-gymBg text-slate-100 min-h-screen pb-36 selection:bg-gymBlue/30">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-gymBg/95 backdrop-blur-md border-b border-gymBorder">
+    <div class="max-w-2xl mx-auto px-3 sm:px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-gymBlue to-gymEmerald flex items-center justify-center shrink-0 shadow-lg shadow-gymBlue/20">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Recomp &amp; Hypertrophy</h1>
+            <p class="text-[11px] text-slate-400 leading-none mt-0.5">5-Day Lift + 20m Run • 5'9" 165 lb</p>
+          </div>
+        </div>
+
+        <nav class="flex items-center bg-gymCard border border-gymBorder rounded-xl p-1 shrink-0" aria-label="Main Navigation">
+          <button onclick="switchTab('workout')" id="nav-workout" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gymBlue text-white">Workout</button>
+          <button onclick="switchTab('food')" id="nav-food" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">Food</button>
+          <button onclick="switchTab('history')" id="nav-history" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">History</button>
+          <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">Backup</button>
+        </nav>
+      </div>
+
+      <!-- Live Session Bar -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-2.5 sm:p-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span id="session-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="session-clock" class="font-mono text-base sm:text-lg font-bold tracking-tight text-white">00:00</span>
+              <span class="text-[10px] font-medium text-slate-400 uppercase">/ 60m</span>
+            </div>
+            <div class="flex items-center gap-1 ml-1">
+              <button onclick="toggleSessionTimer()" id="session-toggle-btn" class="px-2.5 py-1 rounded-lg bg-gymBlue/20 hover:bg-gymBlue/30 text-gymBlue text-xs font-semibold transition active:scale-95">Start</button>
+              <button onclick="resetSessionTimer()" title="Reset Session Timer" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 text-right">
+            <button onclick="toggleWakeLock()" id="wakelock-btn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-gymBorder text-[11px] font-semibold text-slate-300 transition">Screen: Off</button>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Volume</div>
+              <div id="total-volume" class="text-xs sm:text-sm font-bold text-gymEmerald">0 lbs</div>
+            </div>
+            <div class="h-6 w-px bg-gymBorder"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sets</div>
+              <div id="sets-counter" class="text-xs sm:text-sm font-bold text-white">0 / 0</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2.5 w-full bg-slate-800/90 h-2 rounded-full overflow-hidden">
+          <div id="session-progress-bar" class="h-full bg-gradient-to-r from-gymBlue to-gymEmerald rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-3 space-y-4">
+
+    <!-- TAB 1: WORKOUT -->
+    <section id="view-workout" class="space-y-3.5">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="day-selector"></div>
+
+      <div class="flex items-center justify-between bg-gymCard/60 border border-gymBorder rounded-2xl px-3.5 py-2.5">
+        <div>
+          <h2 id="current-day-title" class="text-sm sm:text-base font-bold text-white">Day 1: Push</h2>
+          <p id="current-day-subtitle" class="text-xs text-slate-400">Chest, Shoulders &amp; Triceps • ~55m Lift + 20m Run</p>
+        </div>
+        <button onclick="openFinishModal()" class="px-3.5 py-2 rounded-xl bg-gymEmerald hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-gymEmerald/20 transition active:scale-95 shrink-0">
+          Finish &amp; Save
+        </button>
+      </div>
+
+      <div id="exercise-list" class="space-y-3.5"></div>
+
+      <!-- 20-Min Run Logger -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span>20-Min Post-Lift Run Logger</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-gymBlue/15 text-gymBlue font-semibold">Zone 2</span>
+            </h3>
+            <p class="text-xs text-slate-400">Tracks distance, exact time, pace &amp; est. burn without raising your 2,300 kcal cap.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="run-clock" class="font-mono text-sm font-bold text-gymEmerald bg-slate-800 px-2.5 py-1 rounded-lg">20:00</span>
+            <button onclick="toggleRunTimer()" id="run-timer-btn" class="px-3 py-1 rounded-lg bg-gymBlue hover:bg-blue-500 text-white text-xs font-bold transition">Start 20m Run</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setRunPreset(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">1 mi</button>
+          <button onclick="setRunPreset(1.5)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">1.5 mi</button>
+          <button onclick="setRunPreset(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">2 mi</button>
+          <button onclick="setRunPreset(3.11)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">5K</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Distance (mi)</label>
+            <input id="run-distance" type="number" step="0.01" placeholder="2.0" oninput="updateRunPreview()" class="w-full rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-sm text-white focus:outline-none focus:border-gymBlue" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Time (MM:SS)</label>
+            <input id="run-time" type="text" placeholder="20:00" oninput="updateRunPreview()" class="w-full rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-gymBlue" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Surface</label>
+            <select id="run-surface" class="w-full rounded-xl bg-gymBg border border-gymBorder px-2.5 py-2 text-sm text-white focus:outline-none focus:border-gymBlue">
+              <option value="Treadmill">Treadmill</option>
+              <option value="Outdoor">Outdoor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-300 bg-gymBg/80 border border-gymBorder rounded-xl px-3 py-2">
+          <span>Pace: <strong id="run-pace-preview" class="text-white">--:-- /mi</strong></span>
+          <span>Est. Burn: <strong id="run-cal-preview" class="text-gymEmerald">0 kcal</strong></span>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="run-notes" type="text" placeholder="Optional notes (incline, HR, effort)..." class="flex-1 rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gymBlue" />
+          <button onclick="saveRunLog()" class="px-4 py-2 rounded-xl bg-gymEmerald hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0">Log Run</button>
+        </div>
+      </div>
+
+      <div class="pt-1 pb-4">
+        <button onclick="openFinishModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gymEmerald to-emerald-400 hover:opacity-95 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-gymEmerald/20 transition flex items-center justify-center gap-2">
+          Finish &amp; Save Workout Session
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: FOOD (RECOMP, BREAKFAST LOOKUP, MEAL PLAN, WATER, SUPPLEMENTS) -->
+    <section id="view-food" class="hidden space-y-3.5">
+      <!-- Targets & Bars -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Daily Recomp Targets</h2>
+            <p class="text-xs text-slate-400">Resets each morning • Logged to History</p>
+          </div>
+          <button onclick="toggleTargetEditor()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Edit Targets</button>
+        </div>
+
+        <div id="target-editor" class="hidden grid grid-cols-3 gap-2 pt-2 border-t border-gymBorder">
+          <div>
+            <label class="text-[10px] text-slate-400 uppercase">Calories</label>
+            <input id="target-kcal" type="number" class="w-full mt-1 rounded-lg bg-gymBg border border-gymBorder px-2.5 py-1.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 uppercase">Protein (g)</label>
+            <input id="target-protein" type="number" class="w-full mt-1 rounded-lg bg-gymBg border border-gymBorder px-2.5 py-1.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 uppercase">Water (oz)</label>
+            <input id="target-water" type="number" class="w-full mt-1 rounded-lg bg-gymBg border border-gymBorder px-2.5 py-1.5 text-sm text-white" />
+          </div>
+          <button onclick="saveTargets()" class="col-span-3 py-1.5 rounded-lg bg-gymBlue text-white text-xs font-bold">Save Targets</button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-white">Calories: <span id="food-kcal-val">0</span> / <span id="food-kcal-target">2300</span> kcal</span>
+              <span id="food-kcal-rem" class="text-slate-400">2300 kcal left</span>
+            </div>
+            <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="food-kcal-bar" class="h-full bg-gymBlue transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-white">Protein: <span id="food-pro-val">0</span> / <span id="food-pro-target">165</span>g</span>
+              <span id="food-pro-rem" class="text-gymEmerald">165g left</span>
+            </div>
+            <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="food-pro-bar" class="h-full bg-gymEmerald transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-white">Water: <span id="food-water-val">0</span> / <span id="food-water-target">120</span> oz</span>
+              <span id="food-water-rem" class="text-cyan-400">120 oz left</span>
+            </div>
+            <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="food-water-bar" class="h-full bg-cyan-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button onclick="addWater(8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300">+8 oz</button>
+              <button onclick="addWater(16)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300">+16 oz</button>
+              <button onclick="addWater(24)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300">+24 oz</button>
+              <button onclick="addWater(32)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300">+32 oz</button>
+              <button onclick="addWater(-8)" class="px-2.5 py-1 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-xs font-semibold text-slate-400">-8 oz</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakfast Nutrition Lookup -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Breakfast Nutrition Lookup</h3>
+          <p class="text-xs text-slate-400">Search offline basics (eggs, bacon, toast, shakes) or live packaged foods / barcodes via Open Food Facts.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="breakfast-query" type="text" placeholder="Search food or barcode (e.g., 3 eggs, fairlife)..." class="flex-1 rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gymBlue" />
+          <button onclick="searchBreakfastFood()" class="px-3.5 py-2 rounded-xl bg-gymBlue hover:bg-blue-500 text-white text-xs font-bold shrink-0">Lookup</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="breakfast-presets"></div>
+        <div id="breakfast-results" class="space-y-2"></div>
+      </div>
+
+      <!-- 1-Tap Staples & Custom Entry -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">1-Tap Staples &amp; Custom Entry</h3>
+          <span class="text-[11px] text-slate-400">Simple, no veggies/sauces</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="staple-buttons"></div>
+        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-gymBorder">
+          <input id="custom-food-name" type="text" placeholder="Food name" class="col-span-2 rounded-xl bg-gymBg border border-gymBorder px-2.5 py-2 text-xs text-white" />
+          <input id="custom-food-kcal" type="number" placeholder="kcal" class="rounded-xl bg-gymBg border border-gymBorder px-2.5 py-2 text-xs text-white" />
+          <input id="custom-food-pro" type="number" placeholder="pro (g)" class="rounded-xl bg-gymBg border border-gymBorder px-2.5 py-2 text-xs text-white" />
+          <button onclick="addCustomFood()" class="col-span-4 py-2 rounded-xl bg-gymEmerald/20 hover:bg-gymEmerald/30 text-gymEmerald text-xs font-bold">+ Log Custom Entry</button>
+        </div>
+      </div>
+
+      <!-- 5-Day Recomp Meal Plan & Snack Bank -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">5-Day Recomp Meal Plan (Lunch &amp; Dinner)</h3>
+            <p id="snack-gap-suggestion" class="text-xs text-gymEmerald">Snack suggestion loading...</p>
+          </div>
+          <button onclick="shuffleMealPlan()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white shrink-0">Shuffle Week</button>
+        </div>
+        <div id="meal-plan-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Daily Supplements Checklist -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Daily Supplements</h3>
+          <span class="text-[11px] text-slate-400">Resets daily</span>
+        </div>
+        <div id="supplement-list" class="space-y-1.5"></div>
+        <div class="flex gap-2 pt-2 border-t border-gymBorder">
+          <input id="new-supp-name" type="text" placeholder="Supplement (e.g., Electrolytes)" class="flex-1 rounded-xl bg-gymBg border border-gymBorder px-2.5 py-1.5 text-xs text-white" />
+          <input id="new-supp-time" type="text" placeholder="Timing" class="w-24 rounded-xl bg-gymBg border border-gymBorder px-2.5 py-1.5 text-xs text-white" />
+          <button onclick="addSupplement()" class="px-3 py-1.5 rounded-xl bg-gymBlue text-white text-xs font-bold">Add</button>
+        </div>
+      </div>
+
+      <!-- Bodyweight Log -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Bodyweight Trend</h3>
+          <span id="weight-avg-label" class="text-xs text-gymEmerald font-semibold">7-Day Avg: --</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="bodyweight-input" type="number" step="0.1" placeholder="165.0 lbs" class="flex-1 rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-sm text-white" />
+          <button onclick="logBodyweight()" class="px-4 py-2 rounded-xl bg-gymBlue text-white text-xs font-bold">Log Weight</button>
+        </div>
+        <div id="bodyweight-history" class="text-xs text-slate-400 flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Today's Logged Food -->
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-2">
+        <h3 class="text-sm font-bold text-white">Today's Logged Food</h3>
+        <div id="today-food-list" class="space-y-1.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="view-history" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">History &amp; Run Logs</h2>
+          <p class="text-xs text-slate-400">Saved sessions update your "Previous" lift targets.</p>
+        </div>
+        <span id="history-count-badge" class="px-2.5 py-1 rounded-lg bg-gymCard border border-gymBorder text-xs font-semibold text-slate-300">0 Sessions</span>
+      </div>
+      <div id="run-history-list" class="space-y-2"></div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 4: BACKUP & SETTINGS -->
+    <section id="view-settings" class="hidden space-y-4">
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-4">
+        <h2 class="text-base font-bold text-white">Timer &amp; Audio Preferences</h2>
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold text-white">Auto-Start Rest Timer</div>
+            <div class="text-xs text-slate-400">Compounds: 1:45 (105s) • Isolations &amp; Abs: 1:15 (75s)</div>
+          </div>
+          <button id="pref-autostart" onclick="togglePreference('autoStartRest')" class="w-12 h-7 rounded-full transition-colors relative bg-gymEmerald">
+            <span class="block w-5 h-5 bg-white rounded-full shadow transform transition-transform translate-x-6"></span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-gymBorder">
+          <div>
+            <div class="text-sm font-semibold text-white">Rest Timer Sound Alert</div>
+            <div class="text-xs text-slate-400">Double-beep when countdown hits 0:00</div>
+          </div>
+          <button id="pref-sound" onclick="togglePreference('soundEnabled')" class="w-12 h-7 rounded-full transition-colors relative bg-gymEmerald">
+            <span class="block w-5 h-5 bg-white rounded-full shadow transform transition-transform translate-x-6"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-gymCard border border-gymBorder rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-bold text-white">Backup &amp; Restore</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="exportDataFile()" class="py-2.5 px-3.5 rounded-xl bg-gymBlue hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm">Download JSON Backup</button>
+          <button onclick="copyDataToClipboard()" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-gymBorder text-slate-200 font-semibold text-xs sm:text-sm">Copy Backup JSON</button>
+        </div>
+        <textarea id="import-json-input" rows="3" placeholder="Paste exported JSON backup here..." class="w-full rounded-xl bg-gymBg border border-gymBorder p-2.5 text-xs text-slate-200"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="importDataFromText()" class="px-3.5 py-2 rounded-xl bg-gymEmerald/20 text-gymEmerald font-semibold text-xs">Restore Pasted JSON</button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs cursor-pointer">
+            Upload .json File
+            <input type="file" accept=".json,application/json" onchange="importDataFromFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-gymCard border border-red-900/40 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-red-400">Reset App to Defaults</h3>
+          <p class="text-xs text-slate-400">Clears saved lifts, runs, food logs, and bodyweight.</p>
+        </div>
+        <button onclick="resetAllData()" class="px-3.5 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 font-semibold text-xs">Reset All</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING REST TIMER DOCK ==================== -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-gymCard/95 backdrop-blur-lg border-t border-gymBorder shadow-2xl">
+    <div class="max-w-2xl mx-auto px-3 sm:px-4 py-2.5">
+      <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mb-2">
+        <div id="rest-progress-bar" class="h-full bg-gymBlue transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <button onclick="togglePreference('soundEnabled')" id="dock-sound-btn" class="p-2 rounded-xl bg-slate-800 text-gymEmerald text-xs font-bold">🔊</button>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Rest Timer</div>
+            <div id="rest-display" class="font-mono text-xl sm:text-2xl font-extrabold text-white leading-tight">01:45</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="startRestTimer(75)" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">75s</button>
+          <button onclick="startRestTimer(105)" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">105s</button>
+          <button onclick="adjustRestTimer(-15)" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">-15</button>
+          <button onclick="adjustRestTimer(15)" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">+15</button>
+          <button onclick="toggleRestTimer()" id="rest-toggle-btn" class="px-3 py-1.5 rounded-xl bg-gymBlue text-white text-xs font-bold">Start</button>
+          <button onclick="skipRestTimer()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-semibold">Skip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FORM & VIDEO MODAL ==================== -->
+  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-gymCard border border-gymBorder rounded-2xl max-w-lg w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="video-modal-title" class="text-base font-bold text-white">Exercise Form</h3>
+        <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div id="video-modal-svg" class="bg-gymBg rounded-xl border border-gymBorder p-3 flex justify-center"></div>
+      <ul id="video-modal-cues" class="text-xs text-slate-300 space-y-1 list-disc pl-4"></ul>
+      <div id="video-modal-embed" class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-gymBorder"></div>
+      <div class="flex gap-2">
+        <a id="video-modal-yt-link" href="#" target="_blank" rel="noopener" class="flex-1 text-center py-2 rounded-xl bg-red-600/20 text-red-400 text-xs font-bold">Watch on YouTube</a>
+        <button onclick="saveCustomVideo()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">Save Link</button>
+      </div>
+      <input id="video-modal-custom-url" type="text" placeholder="Paste custom YouTube URL to save..." class="w-full rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-xs text-white" />
+    </div>
+  </div>
+
+  <!-- ==================== PLATE CALCULATOR MODAL ==================== -->
+  <div id="plate-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-gymCard border border-gymBorder rounded-2xl max-w-sm w-full p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Barbell Plate Calculator</h3>
+        <button onclick="closePlateModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <input id="plate-weight-input" type="number" step="5" oninput="renderPlateCalc()" placeholder="Total weight (e.g. 185)" class="w-full rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-sm text-white" />
+      <div id="plate-calc-output" class="text-sm font-semibold text-gymEmerald bg-gymBg border border-gymBorder rounded-xl p-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FINISH MODAL ==================== -->
+  <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-gymCard border border-gymBorder rounded-2xl max-w-sm w-full p-4 space-y-3">
+      <h3 class="text-base font-bold text-white">Save Workout Session?</h3>
+      <p id="finish-summary" class="text-xs text-slate-300"></p>
+      <div class="flex gap-2">
+        <button onclick="closeFinishModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
+        <button onclick="confirmFinishSession()" class="flex-1 py-2.5 rounded-xl bg-gymEmerald text-slate-950 text-xs font-extrabold">Save to History</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'recomp_hypertrophy_v1';
+    const TODAY_KEY = () => new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_SPLIT = [
+      {
+        id: 'day1', label: 'Day 1: Push', subtitle: 'Chest, Shoulders & Triceps • ~55m Lift + 20m Run',
+        exercises: [
+          { id: 'bench', name: 'Flat Barbell Bench Press', type: 'compound', sets: 4, reps: '6-10', swap: 'Incline DB Press', yt: 'rT7DgCr-3pg', cues: ['Retract shoulder blades', '45° elbow tuck', 'Pause lightly on chest'] },
+          { id: 'fly', name: 'Seated Chest Flyes', type: 'isolation', sets: 3, reps: '12-15', swap: 'Cable Flyes', yt: 'eozdVDA78K0', cues: ['Slight bend in elbows', 'Deep stretch at bottom', 'Squeeze pecs together'] },
+          { id: 'ohp', name: 'Seated Overhead Press', type: 'compound', sets: 4, reps: '8-12', swap: 'DB Shoulder Press', yt: 'qEwKCR5JCog', cues: ['Brace core', 'Press slightly back over ears', 'Control descent'] },
+          { id: 'latraise', name: 'Cable Lateral Raises', type: 'isolation', sets: 3, reps: '12-15', swap: 'DB Lateral Raises', yt: 'PPrzBWZtiPath', cues: ['Lead with elbows', 'Raise to shoulder height', 'Slow eccentric'] },
+          { id: 'tri', name: 'Rope Triceps Pushdowns', type: 'isolation', sets: 3, reps: '12-15', swap: 'Overhead Cable Extension', yt: 'vB5npVQ8NEo', cues: ['Pin elbows to ribs', 'Flare rope ends at lockout', 'No shoulder sway'] }
+        ]
+      },
+      {
+        id: 'day2', label: 'Day 2: Quads & Abs', subtitle: 'Quads, Calves & Direct Core • ~55m Lift + 20m Run',
+        exercises: [
+          { id: 'squat', name: 'Barbell Back Squat', type: 'compound', sets: 4, reps: '6-10', swap: 'Hack Squat', yt: 'ultWZbUMPL8', cues: ['Brace 360° core', 'Knees track toes', 'Drive through mid-foot'] },
+          { id: 'legpress', name: 'Leg Press', type: 'compound', sets: 4, reps: '10-12', swap: 'Pendulum Squat', yt: 'IZxyjW7MPJQ', cues: ['Keep lower back glued to pad', 'Deep controlled ROM', 'Stop short of lockout'] },
+          { id: 'legext', name: 'Leg Extensions', type: 'isolation', sets: 3, reps: '12-15', swap: 'Sissy Squat', yt: 'YyvSfVjQeL0', cues: ['Align knee with pivot', '1-sec squeeze at top', 'Slow lowering'] },
+          { id: 'calf', name: 'Standing Calf Raises', type: 'isolation', sets: 3, reps: '12-15', swap: 'Seated Calf Raises', yt: '-M4-GwICS跳', cues: ['Full pause at bottom stretch', 'Hard top contraction', 'No bouncing'] },
+          { id: 'cablecrunch', name: 'Cable Crunches (Abs)', type: 'isolation', sets: 3, reps: '12-15', swap: 'Machine Crunch', yt: 'AV5PmZJI0lI', cues: ['Hips stay locked', 'Curl ribs toward pelvis', 'Exhale on crunch'] }
+        ]
+      },
+      {
+        id: 'day3', label: 'Day 3: Pull', subtitle: 'Back, Rear Delts & Biceps • ~55m Lift + 20m Run',
+        exercises: [
+          { id: 'pulldown', name: 'Lat Pulldowns', type: 'compound', sets: 4, reps: '8-12', swap: 'Weighted Pull-Ups', yt: 'CAwf7n6Luuc', cues: ['Pull elbows down & back', 'Chest up', 'Full lat stretch'] },
+          { id: 'row', name: 'Chest-Supported Row', type: 'compound', sets: 4, reps: '8-12', swap: 'Barbell Row', yt: 'H75im9fCTVy', cues: ['Drive elbows past torso', 'Pause 1s at squeeze', 'Control negative'] },
+          { id: 'reardelt', name: 'Reverse Pec Deck', type: 'isolation', sets: 3, reps: '12-15', swap: 'Face Pulls', yt: '5YK4XkHb9Ps', cues: ['Sweep arms wide', 'Lead with rear delts', 'Avoid shrugging'] },
+          { id: 'curl', name: 'Incline DB Curls', type: 'isolation', sets: 3, reps: '10-12', swap: 'Cable Bayesian Curl', yt: 'sAq_ocpRh_I', cues: ['Keep elbows pinned back', 'Full stretch', 'No swinging'] },
+          { id: 'hammer', name: 'Hammer Curls', type: 'isolation', sets: 3, reps: '10-15', swap: 'Rope Hammer Curl', yt: 'zC3nLlEvin4', cues: ['Neutral grip', 'Control descent', 'Hit brachialis'] }
+        ]
+      },
+      {
+        id: 'day4', label: 'Day 4: Upper', subtitle: 'Upper Hypertrophy • ~55m Lift + 20m Run',
+        exercises: [
+          { id: 'incbench', name: 'Incline Barbell Press', type: 'compound', sets: 4, reps: '8-12', swap: 'Incline Machine Press', yt: 'IP8strO1Nhs', cues: ['30° bench angle', 'Touch upper chest', 'Smooth lockout'] },
+          { id: 'cablerow', name: 'Seated Cable Row', type: 'compound', sets: 4, reps: '10-12', swap: 'T-Bar Row', yt: 'GZbfZ033f74', cues: ['Neutral torso angle', 'Squeeze mid-back', 'Reach forward'] },
+          { id: 'latraise2', name: 'Cable Lateral Raises', type: 'isolation', sets: 3, reps: '15-20', swap: 'Lateral Raise Machine', yt: 'PPrzBWZtiPath', cues: ['Constant cable tension', 'Clean reps', 'No momentum'] },
+          { id: 'ohp_ext', name: 'Overhead Cable Extensions', type: 'isolation', sets: 3, reps: '12-15', swap: 'Skullcrushers', yt: 'YbX7Wd8jQ-Q', cues: ['Long-head stretch', 'Elbows pointed forward', 'Steady tempo'] },
+          { id: 'ezcurl', name: 'EZ-Bar Curls', type: 'isolation', sets: 3, reps: '10-12', swap: 'Preacher Curl', yt: 'kwG2ipFRgfo', cues: ['Elbows fixed', 'Full squeeze', 'Slow lower'] }
+        ]
+      },
+      {
+        id: 'day5', label: 'Day 5: Lower & Abs', subtitle: 'Hamstrings, Glutes, Calves & Lower Abs • ~55m Lift + 20m Run',
+        exercises: [
+          { id: 'rdl', name: 'Romanian Deadlift (RDL)', type: 'compound', sets: 4, reps: '8-10', swap: 'DB RDL', yt: '7j_NEB5Yd-A', cues: ['Soft knees', 'Push hips straight back', 'Bar stays close to legs'] },
+          { id: 'legcurl', name: 'Lying Leg Curls', type: 'isolation', sets: 3, reps: '10-15', swap: 'Seated Leg Curl', yt: '1Tq3QdYUuHs', cues: ['Hips pressed down', 'Full contraction', '3s negative'] },
+          { id: 'bulgarian', name: 'Bulgarian Split Squats', type: 'compound', sets: 3, reps: '8-12/leg', swap: 'Reverse Lunges', yt: '2C-uNgKwPLE', cues: ['Torso slightly forward', 'Control depth', 'Drive through front heel'] },
+          { id: 'calf2', name: 'Seated Calf Raises', type: 'isolation', sets: 3, reps: '15-20', swap: 'Leg Press Calf Press', yt: 'JbyjNymZOt0', cues: ['Deep stretch', 'Pause at top', 'Controlled reps'] },
+          { id: 'legraise', name: 'Hanging Leg Raises (Abs)', type: 'isolation', sets: 3, reps: '10-15', swap: 'Captain Chair Knee Raise', yt: 'Pr1ieGZ5atk', cues: ['Curl pelvis up', 'No wild swinging', 'Lower under control'] }
+        ]
+      }
+    ];
+
+    const STAPLES = [
+      { name: 'Asian Ground Turkey & Rice Bowl', kcal: 560, pro: 46 },
+      { name: 'Grilled Chicken & Rice', kcal: 520, pro: 50 },
+      { name: 'Lean Beef & Potatoes', kcal: 590, pro: 48 },
+      { name: 'Chicken Pasta Bowl', kcal: 550, pro: 45 },
+      { name: 'Whey Protein Shake', kcal: 150, pro: 30 },
+      { name: 'Peanut Butter Toast (2 slices)', kcal: 290, pro: 10 }
+    ];
+
+    const BREAKFAST_OFFLINE = [
+      { name: '3 Whole Eggs', kcal: 215, pro: 18 },
+      { name: '4 Egg Whites', kcal: 70, pro: 15 },
+      { name: 'Turkey Bacon (3 slices)', kcal: 105, pro: 9 },
+      { name: 'Oatmeal (1 cup cooked)', kcal: 165, pro: 6 },
+      { name: 'Fairlife Milk (1 cup)', kcal: 120, pro: 13 },
+      { name: 'Protein Shake (1 scoop)', kcal: 140, pro: 27 }
+    ];
+
+    const MEAL_PLANS = [
+      { day: 'Mon', lunch: 'Asian Ground Turkey & Rice Bowl (560 kcal • 46g P)', dinner: 'Lean Beef & Potatoes (590 kcal • 48g P)' },
+      { day: 'Tue', lunch: 'Grilled Chicken & Rice (520 kcal • 50g P)', dinner: 'Chicken Pasta Bowl (550 kcal • 45g P)' },
+      { day: 'Wed', lunch: 'Lean Beef & Rice Bowl (580 kcal • 47g P)', dinner: 'Asian Ground Turkey & Potatoes (540 kcal • 46g P)' },
+      { day: 'Thu', lunch: 'Chicken Pasta Bowl (550 kcal • 45g P)', dinner: 'Grilled Chicken & Potatoes (510 kcal • 49g P)' },
+      { day: 'Fri', lunch: 'Asian Ground Turkey & Rice Bowl (560 kcal • 46g P)', dinner: 'Lean Beef & Rice (575 kcal • 48g P)' }
+    ];
+
+    const DEFAULT_SUPPLEMENTS = [
+      { id: 's1', name: 'Creatine Monohydrate (5g)', time: 'Morning', done: false },
+      { id: 's2', name: 'Multivitamin', time: 'Morning', done: false },
+      { id: 's3', name: 'Pre-Workout', time: 'Pre-Lift', done: false },
+      { id: 's4', name: 'Whey Protein Shake', time: 'Post-Lift', done: false }
+    ];
+
+    function defaultState() {
+      return {
+        currentDayIndex: 0,
+        activeTab: 'workout',
+        targets: { kcal: 2300, protein: 165, water: 120 },
+        prefs: { autoStartRest: true, soundEnabled: true },
+        dayLogs: {}, // key: dayId -> { exercises: { exId: { swapped, customVideo, sets: [{w, r, done, warmup}] } } }
+        lastBest: {}, // exId -> { maxW, maxVol }
+        history: [],
+        runHistory: [],
+        bodyweight: [{ date: TODAY_KEY(), lbs: 165.0 }],
+        supplements: JSON.parse(JSON.stringify(DEFAULT_SUPPLEMENTS)),
+        mealPlanOffset: 0,
+        dailyFood: { date: TODAY_KEY(), kcal: 0, protein: 0, water: 0, items: [] }
+      };
+    }
+
+    let state = loadState();
+    let sessionSeconds = 0, sessionRunning = false, sessionInterval = null;
+    let restSeconds = 105, restTotal = 105, restRunning = false, restInterval = null;
+    let runSeconds = 1200, runRunning = false, runInterval = null;
+    let wakeLockSentinel = null;
+    let currentVideoEx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+        if (!parsed.dailyFood || parsed.dailyFood.date !== TODAY_KEY()) {
+          parsed.dailyFood = { date: TODAY_KEY(), kcal: 0, protein: 0, water: 0, items: [] };
+          parsed.supplements = (parsed.supplements || DEFAULT_SUPPLEMENTS).map(s => ({ ...s, done: false }));
+        }
+        return parsed;
+      } catch { return defaultState(); }
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'fixed bottom-24 left-1/2 z-50 px-4 py-2 rounded-xl bg-gymCard border border-gymEmerald/50 text-white text-xs font-semibold shadow-xl toast-enter';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['workout', 'food', 'history', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = `nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${t === tab ? 'bg-gymBlue text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+      if (tab === 'food') renderFoodTab();
+      if (tab === 'history') renderHistoryTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+
+    function ensureDayLog(day) {
+      if (!state.dayLogs[day.id]) state.dayLogs[day.id] = { exercises: {} };
+      day.exercises.forEach(ex => {
+        if (!state.dayLogs[day.id].exercises[ex.id]) {
+          state.dayLogs[day.id].exercises[ex.id] = {
+            swapped: false,
+            customVideo: '',
+            sets: Array.from({ length: ex.sets }, () => ({ w: '', r: '', done: false, warmup: false }))
+          };
+        }
+      });
+      return state.dayLogs[day.id];
+    }
+
+    function renderWorkoutTab() {
+      const sel = document.getElementById('day-selector');
+      sel.innerHTML = DEFAULT_SPLIT.map((d, i) => `
+        <button onclick="selectDay(${i})" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${i === state.currentDayIndex ? 'bg-gymBlue border-gymBlue text-white' : 'bg-gymCard border-gymBorder text-slate-400 hover:text-white'}">${d.label}</button>
+      `).join('');
+
+      const day = DEFAULT_SPLIT[state.currentDayIndex];
+      document.getElementById('current-day-title').textContent = day.label;
+      document.getElementById('current-day-subtitle').textContent = day.subtitle;
+      const dLog = ensureDayLog(day);
+
+      const list = document.getElementById('exercise-list');
+      list.innerHTML = day.exercises.map(ex => {
+        const log = dLog.exercises[ex.id];
+        const displayName = log.swapped ? ex.swap : ex.name;
+        const best = state.lastBest[ex.id];
+        const allWorkingDone = log.sets.filter(s => !s.warmup).length >= ex.sets && log.sets.filter(s => !s.warmup).every(s => s.done && Number(s.w) > 0);
+        const badge = allWorkingDone ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-gymEmerald/20 text-gymEmerald font-bold">+5 lbs Next Time</span>` : '';
+
+        return `
+          <div class="bg-gymCard border border-gymBorder rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm sm:text-base font-bold text-white">${displayName}</h3>
+                  ${badge}
+                </div>
+                <p class="text-[11px] text-slate-400">${ex.type === 'compound' ? 'Compound • Auto-Rest 1:45' : 'Isolation/Ab • Auto-Rest 1:15'} • Target ${ex.reps}${best ? ` • Best ${best.maxW} lb` : ''}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openVideoModal('${day.id}','${ex.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-gymBlue">Video</button>
+                <button onclick="openPlateModal()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300">Plates</button>
+                <button onclick="toggleSwap('${day.id}','${ex.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300">Swap</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              ${log.sets.map((s, idx) => `
+                <div class="grid grid-cols-12 gap-1.5 items-center">
+                  <button onclick="toggleWarmup('${day.id}','${ex.id}',${idx})" class="col-span-2 py-2 rounded-xl text-[11px] font-bold border ${s.warmup ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-800/70 border-gymBorder text-slate-400'}">${s.warmup ? 'W' : `Set ${idx + 1}`}</button>
+                  <input type="number" inputmode="decimal" placeholder="lbs" value="${s.w}" onchange="updateSet('${day.id}','${ex.id}',${idx},'w',this.value)" class="col-span-4 rounded-xl bg-gymBg border border-gymBorder px-2.5 py-2 text-sm text-white text-center focus:outline-none focus:border-gymBlue" />
+                  <input type="number" inputmode="numeric" placeholder="reps" value="${s.r}" onchange="updateSet('${day.id}','${ex.id}',${idx},'r',this.value)" class="col-span-4 rounded-xl bg-gymBg border border-gymBorder px-2.5 py-2 text-sm text-white text-center focus:outline-none focus:border-gymBlue" />
+                  <button onclick="toggleSetDone('${day.id}','${ex.id}',${idx})" class="col-span-2 py-2 rounded-xl text-xs font-extrabold border transition ${s.done ? 'bg-gymEmerald border-gymEmerald text-slate-950' : 'bg-slate-800 border-gymBorder text-slate-400'}">✓</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="addSet('${day.id}','${ex.id}')" class="w-full py-1.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-xs font-semibold text-slate-300">+ Add Set</button>
+          </div>
+        `;
+      }).join('');
+
+      updateHeaderStats();
+    }
+
+    function selectDay(i) { state.currentDayIndex = i; saveState(); renderWorkoutTab(); }
+    function toggleSwap(dayId, exId) { state.dayLogs[dayId].exercises[exId].swapped = !state.dayLogs[dayId].exercises[exId].swapped; saveState(); renderWorkoutTab(); }
+    function toggleWarmup(dayId, exId, idx) { const s = state.dayLogs[dayId].exercises[exId].sets[idx]; s.warmup = !s.warmup; saveState(); renderWorkoutTab(); }
+    function updateSet(dayId, exId, idx, field, val) { state.dayLogs[dayId].exercises[exId].sets[idx][field] = val; saveState(); updateHeaderStats(); }
+    function addSet(dayId, exId) { state.dayLogs[dayId].exercises[exId].sets.push({ w: '', r: '', done: false, warmup: false }); saveState(); renderWorkoutTab(); }
+
+    function toggleSetDone(dayId, exId, idx) {
+      const ex = DEFAULT_SPLIT.find(d => d.id === dayId).exercises.find(e => e.id === exId);
+      const s = state.dayLogs[dayId].exercises[exId].sets[idx];
+      s.done = !s.done;
+      saveState();
+      renderWorkoutTab();
+      if (s.done && state.prefs.autoStartRest && !s.warmup) {
+        const secs = ex.type === 'compound' ? 105 : 75;
+        startRestTimer(secs);
+        toast(`Rest timer started: ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`);
+      }
+    }
+
+    function updateHeaderStats() {
+      const day = DEFAULT_SPLIT[state.currentDayIndex];
+      const dLog = ensureDayLog(day);
+      let vol = 0, doneSets = 0, totalSets = 0;
+      day.exercises.forEach(ex => {
+        dLog.exercises[ex.id].sets.forEach(s => {
+          if (!s.warmup) {
+            totalSets++;
+            if (s.done) {
+              doneSets++;
+              vol += (Number(s.w) || 0) * (Number(s.r) || 0);
+            }
+          }
+        });
+      });
+      document.getElementById('total-volume').textContent = `${vol.toLocaleString()} lbs`;
+      document.getElementById('sets-counter').textContent = `${doneSets} / ${totalSets}`;
+      document.getElementById('session-progress-bar').style.width = `${totalSets ? (doneSets / totalSets) * 100 : 0}%`;
+    }
+
+    // Session Timer
+    function toggleSessionTimer() {
+      sessionRunning = !sessionRunning;
+      document.getElementById('session-toggle-btn').textContent = sessionRunning ? 'Pause' : 'Start';
+      document.getElementById('session-dot').className = `w-2 h-2 rounded-full ${sessionRunning ? 'bg-gymEmerald animate-pulse' : 'bg-slate-500'}`;
+      clearInterval(sessionInterval);
+      if (sessionRunning) {
+        sessionInterval = setInterval(() => {
+          sessionSeconds++;
+          const m = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
+          const s = String(sessionSeconds % 60).padStart(2, '0');
+          document.getElementById('session-clock').textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    }
+    function resetSessionTimer() { sessionRunning = false; clearInterval(sessionInterval); sessionSeconds = 0; document.getElementById('session-clock').textContent = '00:00'; document.getElementById('session-toggle-btn').textContent = 'Start'; }
+
+    // Rest Timer & Audio
+    function playBeep() {
+      if (!state.prefs.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.22].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = 880;
+          gain.gain.value = 0.15;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset); osc.stop(ctx.currentTime + offset + 0.14);
+        });
+      } catch {}
+    }
+
+    function startRestTimer(secs) {
+      restTotal = secs; restSeconds = secs; restRunning = true;
+      clearInterval(restInterval);
+      renderRestUI();
+      restInterval = setInterval(() => {
+        restSeconds--;
+        if (restSeconds <= 0) {
+          restSeconds = 0; restRunning = false; clearInterval(restInterval);
+          playBeep(); toast('Rest complete — next set!');
+        }
+        renderRestUI();
+      }, 1000);
+    }
+    function toggleRestTimer() { if (restRunning) { restRunning = false; clearInterval(restInterval); renderRestUI(); } else startRestTimer(restSeconds || 105); }
+    function adjustRestTimer(d) { restSeconds = Math.max(0, restSeconds + d); restTotal = Math.max(restTotal, restSeconds); renderRestUI(); }
+    function skipRestTimer() { restRunning = false; clearInterval(restInterval); restSeconds = 0; renderRestUI(); }
+    function renderRestUI() {
+      const m = String(Math.floor(restSeconds / 60)).padStart(2, '0');
+      const s = String(restSeconds % 60).padStart(2, '0');
+      document.getElementById('rest-display').textContent = `${m}:${s}`;
+      document.getElementById('rest-toggle-btn').textContent = restRunning ? 'Pause' : 'Start';
+      document.getElementById('rest-progress-bar').style.width = `${restTotal ? (restSeconds / restTotal) * 100 : 0}%`;
+    }
+
+    // Wake Lock
+    async function toggleWakeLock() {
+      if (!('wakeLock' in navigator)) return toast('Wake Lock not supported on this browser');
+      if (wakeLockSentinel) {
+        await wakeLockSentinel.release(); wakeLockSentinel = null;
+        document.getElementById('wakelock-btn').textContent = 'Screen: Off';
+      } else {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        document.getElementById('wakelock-btn').textContent = 'Screen: On';
+        toast('Screen will stay awake during workout');
+      }
+    }
+
+    // Running
+    function setRunPreset(mi) { document.getElementById('run-distance').value = mi; updateRunPreview(); }
+    function parseTimeToSec(str) {
+      const p = (str || '').split(':').map(Number);
+      if (p.length === 2 && !isNaN(p[0]) && !isNaN(p[1])) return p[0] * 60 + p[1];
+      return 0;
+    }
+    function updateRunPreview() {
+      const dist = parseFloat(document.getElementById('run-distance').value) || 0;
+      const secs = parseTimeToSec(document.getElementById('run-time').value);
+      const bw = state.bodyweight.length ? state.bodyweight[state.bodyweight.length - 1].lbs : 165;
+      const cal = Math.round(dist * bw * 0.72);
+      document.getElementById('run-cal-preview').textContent = `${cal} kcal`;
+      if (dist > 0 && secs > 0) {
+        const paceSec = secs / dist;
+        document.getElementById('run-pace-preview').textContent = `${Math.floor(paceSec / 60)}:${String(Math.round(paceSec % 60)).padStart(2, '0')} /mi`;
+      } else {
+        document.getElementById('run-pace-preview').textContent = '--:-- /mi';
+      }
+    }
+    function toggleRunTimer() {
+      runRunning = !runRunning;
+      document.getElementById('run-timer-btn').textContent = runRunning ? 'Pause' : 'Start 20m Run';
+      clearInterval(runInterval);
+      if (runRunning) {
+        runInterval = setInterval(() => {
+          runSeconds = Math.max(0, runSeconds - 1);
+          const m = String(Math.floor(runSeconds / 60)).padStart(2, '0');
+          const s = String(runSeconds % 60).padStart(2, '0');
+          document.getElementById('run-clock').textContent = `${m}:${s}`;
+          if (runSeconds === 0) { runRunning = false; clearInterval(runInterval); playBeep(); toast('20-minute run complete!'); }
+        }, 1000);
+      }
+    }
+    function saveRunLog() {
+      const dist = parseFloat(document.getElementById('run-distance').value);
+      const timeStr = document.getElementById('run-time').value || '20:00';
+      const surface = document.getElementById('run-surface').value;
+      const notes = document.getElementById('run-notes').value.trim();
+      if (!dist) return toast('Enter run distance first');
+      const secs = parseTimeToSec(timeStr);
+      const paceSec = secs ? secs / dist : 0;
+      const pace = paceSec ? `${Math.floor(paceSec / 60)}:${String(Math.round(paceSec % 60)).padStart(2, '0')} /mi` : '--';
+      state.runHistory.unshift({ date: TODAY_KEY(), dist, timeStr, pace, surface, notes });
+      saveState(); toast('Run logged to History');
+      document.getElementById('run-notes').value = '';
+    }
+
+    // Video & Plate Modals
+    function openVideoModal(dayId, exId) {
+      const day = DEFAULT_SPLIT.find(d => d.id === dayId);
+      const ex = day.exercises.find(e => e.id === exId);
+      const log = state.dayLogs[dayId].exercises[exId];
+      currentVideoEx = { dayId, exId };
+      document.getElementById('video-modal-title').textContent = `${ex.name} — Form Guide`;
+      document.getElementById('video-modal-cues').innerHTML = ex.cues.map(c => `<li>${c}</li>`).join('');
+      document.getElementById('video-modal-svg').innerHTML = `<svg width="160" height="80" viewBox="0 0 160 80"><circle cx="80" cy="16" r="8" fill="#3B82F6"/><line x1="80" y1="24" x2="80" y2="54" stroke="#F1F5F9" stroke-width="4"/><g class="anim-swing-arc" style="transform-origin:80px 30px"><line x1="80" y1="30" x2="112" y2="46" stroke="#10B981" stroke-width="4"/></g><line x1="80" y1="54" x2="62" y2="74" stroke="#94A3B8" stroke-width="4"/><line x1="80" y1="54" x2="98" y2="74" stroke="#94A3B8" stroke-width="4"/></svg>`;
+      const ytUrl = log.customVideo || `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + ' proper form')}`;
+      document.getElementById('video-modal-yt-link').href = ytUrl;
+      document.getElementById('video-modal-custom-url').value = log.customVideo || '';
+      document.getElementById('video-modal-embed').innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ex.yt}" title="${ex.name}" allowfullscreen></iframe>`;
+      document.getElementById('video-modal').classList.remove('hidden');
+    }
+    function closeVideoModal() { document.getElementById('video-modal').classList.add('hidden'); document.getElementById('video-modal-embed').innerHTML = ''; }
+    function saveCustomVideo() {
+      if (!currentVideoEx) return;
+      const url = document.getElementById('video-modal-custom-url').value.trim();
+      state.dayLogs[currentVideoEx.dayId].exercises[currentVideoEx.exId].customVideo = url;
+      saveState(); toast('Custom video link saved');
+    }
+    function openPlateModal() { document.getElementById('plate-modal').classList.remove('hidden'); renderPlateCalc(); }
+    function closePlateModal() { document.getElementById('plate-modal').classList.add('hidden'); }
+    function renderPlateCalc() {
+      const total = parseFloat(document.getElementById('plate-weight-input').value) || 0;
+      if (total < 45) { document.getElementById('plate-calc-output').textContent = 'Enter 45+ lbs (standard 45 lb barbell)'; return; }
+      let side = (total - 45) / 2;
+      const plates = [45, 25, 10, 5, 2.5];
+      const used = [];
+      plates.forEach(p => { while (side >= p - 0.01) { used.push(p); side -= p; } });
+      document.getElementById('plate-calc-output').textContent = used.length ? `Per side: ${used.join(' + ')} lbs` : 'Bar only (45 lbs)';
+    }
+
+    // Finish Session
+    function openFinishModal() {
+      const day = DEFAULT_SPLIT[state.currentDayIndex];
+      document.getElementById('finish-summary').textContent = `Save ${day.label} with ${document.getElementById('total-volume').textContent} total volume?`;
+      document.getElementById('finish-modal').classList.remove('hidden');
+    }
+    function closeFinishModal() { document.getElementById('finish-modal').classList.add('hidden'); }
+    function confirmFinishSession() {
+      const day = DEFAULT_SPLIT[state.currentDayIndex];
+      const dLog = ensureDayLog(day);
+      let vol = 0;
+      day.exercises.forEach(ex => {
+        let maxW = 0;
+        dLog.exercises[ex.id].sets.forEach(s => {
+          if (s.done && !s.warmup) {
+            const w = Number(s.w) || 0;
+            const r = Number(s.r) || 0;
+            vol += w * r;
+            if (w > maxW) maxW = w;
+          }
+        });
+        if (maxW > (state.lastBest[ex.id]?.maxW || 0)) state.lastBest[ex.id] = { maxW };
+      });
+      state.history.unshift({ date: TODAY_KEY(), dayLabel: day.label, volume: vol, food: { kcal: state.dailyFood.kcal, protein: state.dailyFood.protein, water: state.dailyFood.water } });
+      saveState(); closeFinishModal(); renderWorkoutTab(); toast('Workout saved to History!');
+    }
+
+    // Food Tab
+    function renderFoodTab() {
+      const t = state.targets, f = state.dailyFood;
+      document.getElementById('target-kcal').value = t.kcal;
+      document.getElementById('target-protein').value = t.protein;
+      document.getElementById('target-water').value = t.water;
+      document.getElementById('food-kcal-val').textContent = f.kcal;
+      document.getElementById('food-kcal-target').textContent = t.kcal;
+      document.getElementById('food-kcal-rem').textContent = `${Math.max(0, t.kcal - f.kcal)} kcal left`;
+      document.getElementById('food-kcal-bar').style.width = `${Math.min(100, (f.kcal / t.kcal) * 100)}%`;
+      document.getElementById('food-pro-val').textContent = f.protein;
+      document.getElementById('food-pro-target').textContent = t.protein;
+      document.getElementById('food-pro-rem').textContent = `${Math.max(0, t.protein - f.protein)}g left`;
+      document.getElementById('food-pro-bar').style.width = `${Math.min(100, (f.protein / t.protein) * 100)}%`;
+      document.getElementById('food-water-val').textContent = f.water;
+      document.getElementById('food-water-target').textContent = t.water;
+      document.getElementById('food-water-rem').textContent = `${Math.max(0, t.water - f.water)} oz left`;
+      document.getElementById('food-water-bar').style.width = `${Math.min(100, (f.water / t.water) * 100)}%`;
+
+      document.getElementById('breakfast-presets').innerHTML = BREAKFAST_OFFLINE.map(b => `
+        <button onclick="logFood('${b.name}',${b.kcal},${b.pro})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200">${b.name} (${b.pro}g P)</button>
+      `).join('');
+
+      document.getElementById('staple-buttons').innerHTML = STAPLES.map(s => `
+        <button onclick="logFood('${s.name}',${s.kcal},${s.pro})" class="p-2.5 rounded-xl bg-gymBg hover:bg-gymCardHover border border-gymBorder text-left transition">
+          <div class="text-xs font-bold text-white truncate">${s.name}</div>
+          <div class="text-[11px] text-gymEmerald">${s.kcal} kcal • ${s.pro}g P</div>
+        </button>
+      `).join('');
+
+      const remK = Math.max(0, t.kcal - f.kcal), remP = Math.max(0, t.protein - f.protein);
+      document.getElementById('snack-gap-suggestion').textContent = remK === 0 ? 'Daily calorie target hit!' : `Gap: ${remK} kcal / ${remP}g P left — try ${remP >= 25 ? 'Whey Shake + Greek Yogurt' : 'PB Toast or Beef Jerky'}`;
+
+      document.getElementById('meal-plan-list').innerHTML = MEAL_PLANS.map(m => `
+        <div class="rounded-xl bg-gymBg border border-gymBorder p-2.5 text-xs flex justify-between gap-2">
+          <span class="font-bold text-gymBlue">${m.day}</span>
+          <span class="text-slate-300 truncate">${m.lunch} / ${m.dinner}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('supplement-list').innerHTML = state.supplements.map(s => `
+        <label class="flex items-center justify-between rounded-xl bg-gymBg border border-gymBorder px-3 py-2 text-xs cursor-pointer">
+          <span class="flex items-center gap-2">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSupp('${s.id}')" class="accent-gymEmerald" />
+            <span class="${s.done ? 'line-through text-slate-500' : 'text-white font-semibold'}">${s.name}</span>
+          </span>
+          <span class="text-slate-400">${s.time}</span>
+        </label>
+      `).join('');
+
+      const bw = state.bodyweight.slice(-7);
+      const avg = bw.length ? (bw.reduce((a, b) => a + b.lbs, 0) / bw.length).toFixed(1) : '--';
+      document.getElementById('weight-avg-label').textContent = `7-Day Avg: ${avg} lbs`;
+      document.getElementById('bodyweight-history').innerHTML = bw.map(x => `<span class="px-2 py-0.5 rounded bg-gymBg border border-gymBorder">${x.date.slice(5)}: ${x.lbs}</span>`).join('');
+
+      document.getElementById('today-food-list').innerHTML = f.items.length ? f.items.map(i => `<div class="flex justify-between text-slate-300"><span>${i.name}</span><span>${i.kcal} kcal • ${i.pro}g P</span></div>`).join('') : '<div class="text-slate-500">Nothing logged yet today.</div>';
+    }
+
+    function toggleTargetEditor() { document.getElementById('target-editor').classList.toggle('hidden'); }
+    function saveTargets() {
+      state.targets.kcal = Number(document.getElementById('target-kcal').value) || 2300;
+      state.targets.protein = Number(document.getElementById('target-protein').value) || 165;
+      state.targets.water = Number(document.getElementById('target-water').value) || 120;
+      saveState(); toggleTargetEditor(); renderFoodTab(); toast('Targets updated');
+    }
+    function addWater(oz) { state.dailyFood.water = Math.max(0, state.dailyFood.water + oz); saveState(); renderFoodTab(); }
+    function logFood(name, kcal, pro) {
+      state.dailyFood.kcal += Number(kcal) || 0;
+      state.dailyFood.protein += Number(pro) || 0;
+      state.dailyFood.items.push({ name, kcal: Number(kcal) || 0, pro: Number(pro) || 0 });
+      saveState(); renderFoodTab(); toast(`Logged ${name}`);
+    }
+    function addCustomFood() {
+      const name = document.getElementById('custom-food-name').value.trim();
+      const kcal = Number(document.getElementById('custom-food-kcal').value) || 0;
+      const pro = Number(document.getElementById('custom-food-pro').value) || 0;
+      if (!name) return toast('Enter a food name');
+      logFood(name, kcal, pro);
+      document.getElementById('custom-food-name').value = '';
+      document.getElementById('custom-food-kcal').value = '';
+      document.getElementById('custom-food-pro').value = '';
+    }
+    function shuffleMealPlan() { MEAL_PLANS.push(MEAL_PLANS.shift()); renderFoodTab(); toast('Meal plan shuffled'); }
+    function toggleSupp(id) { const s = state.supplements.find(x => x.id === id); if (s) s.done = !s.done; saveState(); renderFoodTab(); }
+    function addSupplement() {
+      const name = document.getElementById('new-supp-name').value.trim();
+      const time = document.getElementById('new-supp-time').value.trim() || 'Daily';
+      if (!name) return;
+      state.supplements.push({ id: 's' + Date.now(), name, time, done: false });
+      document.getElementById('new-supp-name').value = '';
+      saveState(); renderFoodTab();
+    }
+    function logBodyweight() {
+      const lbs = parseFloat(document.getElementById('bodyweight-input').value);
+      if (!lbs) return;
+      state.bodyweight.push({ date: TODAY_KEY(), lbs });
+      document.getElementById('bodyweight-input').value = '';
+      saveState(); renderFoodTab(); toast(`Logged ${lbs} lbs`);
+    }
+
+    async function searchBreakfastFood() {
+      const q = document.getElementById('breakfast-query').value.trim();
+      if (!q) return;
+      const box = document.getElementById('breakfast-results');
+      const localMatches = BREAKFAST_OFFLINE.filter(b => b.name.toLowerCase().includes(q.toLowerCase()));
+      box.innerHTML = localMatches.map(m => `<button onclick="logFood('${m.name}',${m.kcal},${m.pro})" class="w-full text-left p-2 rounded-xl bg-gymBg border border-gymBorder text-xs flex justify-between"><span class="text-white font-semibold">${m.name}</span><span class="text-gymEmerald">${m.kcal} kcal • ${m.pro}g P</span></button>`).join('');
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=4`);
+        const data = await res.json();
+        const products = (data.products || []).filter(p => p.nutriments && p.nutriments['energy-kcal_100g']);
+        box.innerHTML += products.map(p => {
+          const kcal = Math.round(p.nutriments['energy-kcal_100g'] || 0);
+          const pro = Math.round(p.nutriments['proteins_100g'] || 0);
+          const name = (p.product_name || 'Item').replace(/'/g, '');
+          return `<button onclick="logFood('${name} (100g)',${kcal},${pro})" class="w-full text-left p-2 rounded-xl bg-gymBg border border-gymBorder text-xs flex justify-between"><span class="text-white truncate">${name} (100g)</span><span class="text-gymBlue shrink-0">${kcal} kcal • ${pro}g P</span></button>`;
+        }).join('');
+      } catch { toast('Offline: showing local staples only'); }
+    }
+
+    // History & Settings
+    function renderHistoryTab() {
+      document.getElementById('history-count-badge').textContent = `${state.history.length} Sessions`;
+      document.getElementById('run-history-list').innerHTML = state.runHistory.map(r => `<div class="bg-gymCard border border-gymBorder rounded-xl p-3 text-xs flex justify-between"><span class="text-white font-semibold">${r.date} • ${r.dist} mi (${r.surface})</span><span class="text-gymEmerald">${r.timeStr} • ${r.pace}</span></div>`).join('');
+      document.getElementById('history-list').innerHTML = state.history.length ? state.history.map(h => `<div class="bg-gymCard border border-gymBorder rounded-2xl p-3.5 text-xs flex justify-between"><div><div class="font-bold text-white">${h.dayLabel}</div><div class="text-slate-400">${h.date}</div></div><div class="text-right"><div class="text-gymEmerald font-bold">${h.volume.toLocaleString()} lbs</div><div class="text-slate-400">${h.food?.kcal || 0} kcal • ${h.food?.protein || 0}g P</div></div></div>`).join('') : '<div class="text-xs text-slate-500">No saved workout sessions yet.</div>';
+    }
+    function renderSettingsTab() {
+      document.getElementById('pref-autostart').className = `w-12 h-7 rounded-full transition-colors relative ${state.prefs.autoStartRest ? 'bg-gymEmerald' : 'bg-slate-700'}`;
+      document.getElementById('pref-sound').className = `w-12 h-7 rounded-full transition-colors relative ${state.prefs.soundEnabled ? 'bg-gymEmerald' : 'bg-slate-700'}`;
+    }
+    function togglePreference(key) { state.prefs[key] = !state.prefs[key]; saveState(); renderSettingsTab(); toast('Preference updated'); }
+    function exportDataFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `recomp-tracker-backup-${TODAY_KEY()}.json`; a.click();
+    }
+    function copyDataToClipboard() { navigator.clipboard.writeText(JSON.stringify(state)); toast('Backup JSON copied'); }
+    function importDataFromText() {
+      try { state = { ...defaultState(), ...JSON.parse(document.getElementById('import-json-input').value) }; saveState(); renderWorkoutTab(); toast('Backup restored'); } catch { toast('Invalid JSON'); }
+    }
+    function importDataFromFile(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { state = { ...defaultState(), ...JSON.parse(reader.result) }; saveState(); renderWorkoutTab(); toast('File restored'); } catch { toast('Invalid file'); } };
+      reader.readAsText(file);
+    }
+    function resetAllData() { if (confirm('Reset all saved data?')) { localStorage.removeItem(STORAGE_KEY); state = defaultState(); renderWorkoutTab(); toast('Reset complete'); } }
+
+    // PWA Service Worker registration (safe when hosted on GitHub Pages)
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    renderWorkoutTab();
+    renderRestUI();
+    switchTab(state.activeTab || 'workout');
+  </script>
+</body>
+</html>
